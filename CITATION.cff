@@ -12,6 +12,7 @@ repository-code: "https://github.com/BIOSxDELIRIUM/forest-plot-check"
 url: "https://biosxdelirium.github.io/forest-plot-check/"
 license: MIT
 version: "1.0.0"
+date-released: "2027-01-01"
 keywords:
   - meta-analysis
   - clinical-trials
