@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it."
+title: "Forest plot check: compare the table behind a forest plot with the trials' own records"
+abstract: "A single web page and a command-line program. They compare each row of a meta-analysis of means with the results posted on ClinicalTrials.gov, find standard errors or half confidence intervals in the SD column and lost minus signs, and show how the pooled result changes."
+type: software
+authors:
+  - family-names: "Fadeev"
+    given-names: "Ernest"
+    affiliation: "BIOS × Delirium Research Lab"
+  - name: "BIOS × Delirium Research Lab"
+repository-code: "https://github.com/BIOSxDELIRIUM/forest-plot-check"
+url: "https://biosxdelirium.github.io/forest-plot-check/"
+license: MIT
+version: "1.0.0"
+keywords:
+  - meta-analysis
+  - clinical-trials
+  - data-extraction
+  - standard-error

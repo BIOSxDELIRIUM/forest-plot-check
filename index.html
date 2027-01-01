@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://clinicaltrials.gov https://www.ebi.ac.uk">
+<title>Forest plot check</title>
+<style>
+:root {color-scheme:dark;--ink:#f1ebdf;--light:#8b5cf6;--muted:#c2b9c9;--rule:#41384d;--serif:"New York",ui-serif,Georgia,serif}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#070609;color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main {width:min(100% - 40px,1000px);margin:auto;padding:28px 0 70px}
+h1,h2,h3 {font:400 clamp(40px,6vw,68px)/1.04 var(--serif);margin:20px 0 14px;letter-spacing:-.035em;text-wrap:balance}
+h2 {font-size:clamp(32px,5vw,56px);max-width:30ch;scroll-margin:28px}
+h3 {font-size:30px}
+p {max-width:74ch;margin:8px 0 20px}
+button,select,input,textarea {color:inherit;font:inherit;border:none;border-radius:0;background:transparent;max-width:100%;padding:6px 0}
+button,a {cursor:pointer;text-decoration:underline;text-decoration-color:var(--light);text-underline-offset:5px;text-decoration-thickness:2px;color:var(--ink)}
+button:hover,a:hover {text-decoration-color:currentColor}
+button:disabled {opacity:.62}
+:is(button,a,select,input,textarea):focus-visible {outline:2px solid var(--ink);outline-offset:4px}
+#headline:focus {outline:none}
+.flex {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav {text-align:right}
+form {margin-top:38px}
+textarea {display:block;width:100%;resize:vertical;min-height:165px;line-height:1.7;padding:14px 0;border-block:1px solid var(--rule);font-family:ui-monospace,monospace;font-size:15px}
+::placeholder {color:#aca3b5;opacity:1}
+.settings {justify-content:flex-start;gap:18px 32px;margin:22px 0 12px;align-items:end}
+.settings label {display:grid;flex:1 1 155px;min-width:0;font-size:14px;color:var(--muted)}
+.settings label:nth-child(2) {flex:2 1 350px}
+select,input {width:100%;min-width:0;border-bottom:1px solid var(--rule);font-size:16px;color:var(--ink)}
+option {background:#070609}
+#go {font:28px var(--serif);padding:8px 0;text-decoration-thickness:3px}
+small,.small,footer p {font-size:14px;color:var(--muted)}
+footer {border-top:1px solid var(--rule);margin-top:52px}
+table {width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+td,th {font-weight:400;vertical-align:top;padding:16px 12px 16px 0}
+thead th {font-size:14px;color:var(--muted)}
+tr {border-bottom:1px solid var(--rule)}
+th:first-child {width:25%}
+th:last-child,td:last-child {width:35%;padding-right:0}
+td small,th small {display:block;margin-top:6px}
+b,strong {font-weight:550}
+.look {color:#f2b35c}
+#plot {font-variant-numeric:tabular-nums;margin:28px 0 22px}
+.band {display:grid;grid-template-columns:16% 1fr 19%;align-items:center;gap:0 14px;min-height:66px}
+.band strong {text-align:right;font-weight:500}
+.band small {margin-left:8px;display:inline-block;max-width:100%}
+.track {position:relative;align-self:stretch;min-height:46px}
+.track:before {content:"";position:absolute;left:var(--zero);height:100%;border-left:1px solid #92879e}
+.beam,.trace {position:absolute;top:50%;transform:translateY(-50%);min-width:2px}
+.beam {left:var(--l);width:var(--w);height:3px;background:var(--light);box-shadow:0 0 9px #8b5cf690}
+.trace {left:var(--from);width:var(--before);height:3px;background:#86749d}
+.beam:after,.trace:after {content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3px;height:13px;background:inherit}
+.beam:after {background:#cbb6ff}
+.changed .beam {top:calc(50% + 6px)}
+.changed .trace {top:calc(50% - 6px)}
+.total {font-weight:600;font-size:18px}
+.total .beam,.total .trace {height:7px}
+.axis {min-height:26px;color:var(--muted);font-size:13px}
+.ticks {position:relative;grid-column:2;height:26px;border-top:1px solid var(--rule)}
+.ticks span {position:absolute;transform:translateX(-50%);padding-top:6px}
+.ticks span:before {content:"";position:absolute;left:50%;height:5px;top:0;border-left:1px solid currentColor}
+@media (prefers-reduced-motion:no-preference) {
+.play .beam {animation:move 1.9s cubic-bezier(.3,0,.2,1) .4s backwards}
+@keyframes move {from {left:var(--from);width:var(--before);top:calc(50% - 6px)}}
+}
+#pool {margin-top:30px}
+#pool strong {font:clamp(26px,5vw,52px)/1.25 var(--serif);letter-spacing:-.025em}
+#pool small {display:block;font-variant-numeric:tabular-nums}
+#scenario {margin-top:24px}
+#coverage {margin:20px 0 32px}
+#sample {margin:8px 0}
+#notice {white-space:pre-wrap}
+@media(max-width:940px) {
+.settings {gap:14px}
+.settings label:nth-child(2) {flex-basis:100%;order:-1}
+.band small {display:block;margin:0;white-space:normal}
+}
+@media(max-width:700px) {
+main {padding-top:12px}
+h1 {margin-top:16px}
+.settings label {flex-basis:100%}
+.settings label:nth-child(2) {order:0}
+select {font-size:14px}
+.band {grid-template-columns:1fr auto;gap:0 8px;margin-top:16px;font-size:15px}
+.band small {font-size:13px}
+.track,.ticks {grid-column:1/-1;grid-row:2;margin-inline:8px}
+.axis {margin:0}
+#pool strong {font-size:clamp(22px,7vw,34px)}
+table,tbody,tr,td,tbody th:first-child,td:last-child {display:block;width:100%;padding:0}
+thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tr {padding:22px 0}
+td {margin-top:14px}
+}
+.demo :is(#headline,#change,#coverage,table,.copy,#scenario),.demo #pool small:first-child {display:none}
+.demo #plot {margin:18px 0 6px}
+.demo #pool {margin:10px 0 0}
+.demo .band {min-height:52px}
+</style>
+<main>
+<nav><button type="button" id="lang" lang="ru">Русский</button></nav>
+<h1 data-en="Forest plot check" data-ru="Проверка форест-плота"></h1>
+<p data-en="A standard error in the SD column can make a small effect look large. Paste the table behind your forest plot and this page compares every row with the trial's own record." data-ru="Ошибка среднего в столбце отклонений может превратить малый эффект в большой. Вставьте таблицу своего рисунка, и страница сверит каждую строку с записью самого испытания."></p>
+<section id="results" hidden aria-labelledby="headline">
+<h2 id="headline" tabindex="-1"></h2>
+<div id="plot" aria-hidden="true"></div>
+<p class="small" id="scale"></p>
+<div id="pool"></div>
+<p id="change"></p>
+<p id="coverage"></p>
+<table aria-labelledby="headline">
+<thead><tr><th scope="col" data-en="Study and check" data-ru="Исследование и проверка"></th><th scope="col" data-en="As entered and corrected · 95% CI" data-ru="Введено и исправлено · 95% CI"></th><th scope="col" data-en="Outcome and groups in the record" data-ru="Показатель и группы в реестре"></th></tr></thead>
+<tbody id="body"></tbody>
+</table>
+<div class="flex copy"><button id="copy" data-en="Copy short report" data-ru="Скопировать отчёт"></button><span id="copied" role="status"></span></div>
+<textarea id="manual" hidden readonly aria-label="Report / Отчёт"></textarea>
+</section>
+<form id="form">
+<div class="flex"><label for="paste" data-en="Paste your table" data-ru="Вставьте таблицу"></label>
+<button type="button" id="example" data-en="Open the example above" data-ru="Открыть этот пример"></button></div>
+<p id="sample" hidden class="small" data-en="Example: three real trials. We put standard errors into two of the rows on purpose." data-ru="В примере три реальных испытания. В две строки мы намеренно подставили стандартные ошибки."></p>
+<textarea id="paste" required spellcheck="false" autocomplete="off" aria-describedby="format" placeholder="study, nct, mean1, sd1, n1, mean2, sd2, n2"></textarea>
+<small id="format" data-en="A table copied from RevMan or a PDF works too: weights, totals and subgroup titles are left out." data-ru="Подойдёт и таблица, скопированная из RevMan или PDF: веса, итоги и подзаголовки пропускаются."></small>
+<div class="settings flex">
+<label><span data-en="Review number (optional)" data-ru="Номер обзора (необязательно)"></span><input id="review" placeholder="PMC123" pattern="[Pp][Mm][Cc][0-9]+" autocomplete="off"></label>
+<label><span data-en="Measure" data-ru="Мера эффекта"></span><select id="measure">
+<option value="MD" data-en="Mean difference (MD)" data-ru="Разность средних (MD)"></option>
+<option value="SMD" data-en="Standardized mean difference (SMD)" data-ru="Стандартизованная разность средних (SMD)"></option>
+</select></label>
+<label><span data-en="Model" data-ru="Модель"></span><select id="model">
+<option value="random" data-en="Random effects" data-ru="Случайные эффекты"></option>
+<option value="fixed" data-en="Fixed effect" data-ru="Фиксированный эффект"></option>
+</select></label>
+<button id="go" data-en="Check table" data-ru="Проверить"></button>
+</div>
+<p class="small" data-en="Only the numbers and names of trials and papers go to ClinicalTrials.gov and Europe PMC. Your table stays here." data-ru="В ClinicalTrials.gov и Europe PMC уходят только номера и имена испытаний и статей. Таблица остаётся здесь."></p>
+</form>
+<div id="notice" role="status"></div>
+<footer><h3 data-en="What it cannot do" data-ru="Ограничения"></h3>
+<p data-en="It looks for three copying mistakes: a standard error in the SD column, half a 95% confidence interval there, and a lost minus sign. It does not see a wrong outcome, dose, group or time point." data-ru="Страница ищет три ошибки переписывания: стандартную ошибку в столбце отклонений, половину 95% интервала там же и потерянный минус. Неверный показатель, дозу, группу или срок она не видит."></p>
+<p data-en="Four rows in ten are out of reach. In 26 randomly chosen reviews it could compare 211 of 349 rows; the others had no trial number, no posted results or no such outcome in the record. No finding does not mean that the table is right." data-ru="Четыре строки из десяти ей недоступны. В 26 случайно выбранных обзорах удалось сравнить 211 строк из 349: у остальных нет номера испытания, результатов или нужного показателя в записи. Если ошибок не найдено, это не значит, что таблица верна."></p>
+<p data-en="The record can be wrong too. Before you change anything, open the record and the paper. The page says nothing about whether a treatment works." data-ru="Ошибиться может и сама запись. Прежде чем что-то менять, откройте запись и статью. О том, помогает ли лечение, страница не говорит."></p></footer>
+</main>
+<script type="module">
+// Parsing. Keep the last printed place even when a decimal ends in zero.
+const unique = xs => [...new Set(xs)]
+const trials = s => unique((s.match(/NCT[ -]?\d{8}(?!\d)/gi) || []).map(x => x.toUpperCase().replace(/[ -]/g, '')))
+const fail = message => { throw new Error(message) }
+
+function split(text, sep) {
+  const rows = []
+  let cells = [], field = '', quoted = false, line = 1, start = 1
+  for (let i = 0; i <= text.length; i++) {
+    const ch = text[i] ?? '\n'
+    if (ch === '"') {
+      if (quoted && text[i+1] === '"') { field += '"'; i++ }
+      else if (quoted || !field.trim()) quoted = !quoted
+      else field += ch
+    } else if (!quoted && (ch === sep || ch === '\n')) {
+      cells.push(field.trim())
+      field = ''
+      if (ch === '\n') {
+        if (cells.length > 1 || cells[0]) rows.push({cells, line: start})
+        cells = []
+        start = line + 1
+      }
+    } else field += ch
+    if (ch === '\n') line++
+  }
+  if (quoted) fail(`Line ${start}: unclosed quote`)
+  return rows
+}
+
+function number(raw, count = false, decimal = '') {
+  let s = String(raw).trim().replace(/[−–]/g, '-').replace(/^([+-])\s+/, '$1')
+  // Only groups of three are thousands. When both marks occur, the last is decimal.
+  if (/^[+-]?\d{1,3}([\s'’]\d{3})+([.,]\d+)?$/.test(s)) s = s.replace(/[\s'’]/g, '')
+  for (const [mark, other] of [[',','.'],['.',',']]) {
+    const parts = s.split(other)[0].replace(/^[+-]/,'').split(mark)
+    if (parts.length > 1 && (count || s.includes(other) || parts.length > 2 || decimal === other)
+        && /^[1-9]\d{0,2}$/.test(parts[0]) && parts.slice(1).every(x => /^\d{3}$/.test(x))) {
+      s = s.replaceAll(mark, '')
+    }
+  }
+  s = s.replace(',', '.')
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s) || !Number.isFinite(+s)) return null
+  return {v:+s, r:0.5 * 10 ** -(s.split('.')[1]?.length || 0)}
+}
+
+const rev = ['mean1','sd1','n1','mean2','sd2','n2']
+const meta = ['n1','mean1','sd1','n2','mean2','sd2']
+function header(cells) {
+  const seen = {}
+  const names = cells.map(cell => {
+    const key = cell.toLowerCase().replace(/[^a-z0-9]/g,'').replace('standarddeviation','sd').replace(/^stud(?:y|ies)orsubgroups?$|^studyid$/,'study')
+    const hit = key.match(/^(mean|sd|n|total)(1|2|a|b|e|c|t|exp|experimental|treatment|control|intervention)?$/)
+    if (!hit) return key
+    const name = hit[1] === 'total' ? 'n' : hit[1]
+    seen[name] = (seen[name] || 0) + 1
+    return name + (hit[2] ? (/^(2|b|c|control)$/.test(hit[2]) ? 2 : 1) : seen[name])
+  })
+  if (!names.some(k => /^(mean|sd)\d$/.test(k))) return
+  for (const k of rev) if (names.filter(x => x === k).length !== 1) fail('Header needs exactly one ' + k)
+  return names
+}
+
+// Lines that a copied forest plot has besides the studies: summaries, tests, subgroup titles.
+const summary = /^(?:sub-?\s?)?total(?:\s*[(:,].*)?$|^(?:sub-?\s?)?total\s+(?:\(|events|[\d(])|^heterogeneity\b|^tests? for\b/i
+const extras = [/\s\d+(?:[.,]\d+)?\s?%\s*$/, /\s[−–-]?\d[\d.,]*\s*[[(][^\])]*[,;][^\])]*[\])]\s*$/, /\snot estimable\s*$/i]
+// Text copied from a PDF has only spaces. Take the last six numbers once the weight and the
+// printed effect are gone. A minus may stand apart from its number.
+function words(line) {
+  let s = line.replace(/(^|\s)([−–-])\s+(?=[\d.])/g,'$1$2'), before
+  const ids = trials(s)
+  if (ids.length) s = s.replace(/\(?NCT[ -]?\d{8}\)?/gi,' ').replace(/\s+/g,' ')
+  do { before = s; for (const x of extras) s = s.replace(x,'') } while (s !== before)
+  const a = s.trim().split(/\s+/), values = a.slice(-6)
+  return {label:[...a.slice(0,-6),...ids].join(' '), values, found:a.filter(x => number(x)).length,
+    complete:a.length+ids.length > 6 && values.length === 6 && values.every(x => number(x))}
+}
+// The order of the six columns, if a header without separators names them.
+function spoken(line) {
+  const seen = {}, order = []
+  for (const [x] of line.toLowerCase().matchAll(/\b(?:mean|sd|total|n)\b/g)) {
+    const name = x === 'total' ? 'n' : x
+    seen[name] = (seen[name] || 0) + 1
+    order.push(name+seen[name])
+  }
+  const six = order.slice(0,6)
+  if (rev.every(k => six.includes(k))) return six
+}
+
+export function parseTable(input) {
+  const text = input.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')
+  if (!text.trim()) fail('Paste a table first')
+  const bare = text.split('\n').map(l => l.replace(/"(?:[^"]|"")*"/g,'').replace(/\[[^\]]*\]/g,''))
+  const sep = ['\t',';',','].find(c => bare.some(l => l.split(c).length >= 7))
+  const ignored = []
+  let lines = split(text, sep || '\n')
+  let layout
+  for (const l of lines) if (!sep || l.cells.length < 2) {
+    const w = words(l.cells[0])
+    l.title = w.found < 3
+    if (!sep && !w.complete) layout ??= spoken(l.cells[0])
+    if (!sep && w.complete) l.cells = [w.label,...w.values]
+  }
+  // A header may follow a line with the group names.
+  const at = lines.slice(0,3).findIndex(l => l.cells.length > 1 && header(l.cells))
+  const names = at < 0 ? undefined : header(lines[at].cells)
+  lines = lines.slice(at+1).filter(l => {
+    const six = names ? l.cells.filter((_,i) => /^(?:mean|sd|n)\d$/.test(names[i])) : l.cells.slice(1).filter(x => !/^NCT/i.test(x)).slice(0,6)
+    if (six.length === 6 && six.every(x => number(x))) return true
+    const empty = l.cells.length > 1 && !l.cells.some((x,i) => x && i !== Math.max(0,names?.indexOf('study') ?? 0))
+    if (!summary.test(l.cells[0]) && !l.title && !empty && !(!sep && spoken(l.cells[0]))) return true
+    if (!spoken(l.cells[0])) ignored.push(l.cells[0] || 'line '+l.line)
+  })
+  if (!lines.length) fail('No study rows')
+  // Choose one layout for the whole paste. Prefer unambiguous integers over possible thousands.
+  for (const {cells, line} of lines) {
+    if (!names && cells.length > 7) {
+      for (let i = cells.length - 1; i > 0 && cells.length > 7; i--) {
+        if (/^NCT[ -]?\d{8}$/i.test(cells[i])) cells[0] += ' ' + cells.splice(i,1)[0]
+      }
+    }
+    if (!names && cells.length > 7 && /%|\[|^$/.test(cells[7])) cells.length = 7
+    if (names) while (cells.length < names.length && !/^(?:mean|sd|n)\d$/.test(names[cells.length])) cells.push('')
+    if (cells.length !== (names?.length ?? 7)) fail(`Line ${line}: expected ${names?.length ?? 7} columns, got ${cells.length}`)
+  }
+  const nums = lines.flatMap(({cells}) => cells.filter((_,i) => names ? /^(sd|mean)\d$/.test(names[i]) : i))
+  let decimal = [',','.'].find(c => nums.some(x => x.includes(c) && /^[+−–-]?\d*[.,]\d{1,2}$/.test(x)))
+  const grouped = nums.find(x => /^[+−–-]?[1-9]\d{0,2}(?:,\d{3})+$/.test(x))
+  if (!decimal && grouped) {
+    decimal = nums.some(x => /\d\.\d/.test(x)) ? '.' : nums.some(x => /^[+−–-]?0,\d/.test(x)) ? ',' : ''
+    if (!decimal) fail(`Is ${grouped} a thousand or a decimal? Write the numbers without thousands commas`)
+  }
+  function read({cells,line}, layout) {
+    const get = k => cells[layout.indexOf(k)]
+    const numeric = (key,count=false) => number(get(key).replace(/\(?NCT[ -]?\d{8}\)?/gi,''),count,decimal)
+    const arms = [1,2].map(i => {
+      const m = numeric('mean'+i), s = numeric('sd'+i)
+      const n = numeric('n'+i,true)?.v
+      if (!m) fail(`Line ${line}: invalid mean${i}`)
+      if (!(s?.v > 0)) fail(`Line ${line}: sd${i} must be positive`)
+      if (!Number.isSafeInteger(n) || n < 2) fail(`Line ${line}: n${i} must be an integer of at least 2`)
+      return {mean:m.v, sd:s.v, n, dm:m.r, ds:s.r}
+    })
+    const all = cells.join(' ')
+    const ncts = trials(all)
+    const pmid = (get('pmid') || all.match(/PMID\s*:?\s*(\d+)/i)?.[1] || '').replace(/^PMID\s*:?\s*/i,'')
+    if (pmid && !/^\d+$/.test(pmid)) fail(`Line ${line}: invalid PMID`)
+    if (get('nct') && !ncts.length) fail(`Line ${line}: invalid NCT number`)
+    const label = get('study') || get('label') || get('author') || get('trial') || get('id') || ncts[0] || pmid || get('doi')
+    if (!label) fail(`Line ${line}: missing study label`)
+    return {label, line, ncts, pmid, doi:get('doi') || '', arms}
+  }
+  const finish = rows => Object.defineProperty(rows,'ignored',{value:ignored})
+  if (names) return finish(lines.map(l => read(l,names)))
+  const options = (layout ? [layout] : [rev,meta]).map(order => {
+    const rows = [], errors = []
+    for (const l of lines) {
+      try { rows.push(read(l,['study',...order])) } catch (e) { errors.push(e.message) }
+    }
+    const marked = lines.flatMap(l => order.filter((k,i) => k.startsWith('n') && /[.,]/.test(l.cells[i+1]))).length
+    return {rows,errors,marked,size:rows.reduce((s,r) => s + Math.log(r.arms[0].n*r.arms[1].n),0)}
+  }).sort((a,b) => b.rows.length-a.rows.length || a.marked-b.marked || b.size-a.size)
+  if (options[0].errors.length) fail(options.map(o => o.errors[0]).join(' / '))
+  // Whole-number means can pass for group sizes. Decide only if the other order would mean groups below five.
+  const tiny = o => o.rows.every(r => r.arms.some(a => a.n < 5))
+  if (options[1] && !options[1].errors.length && options[0].marked === options[1].marked && !(tiny(options[1]) && !tiny(options[0]))) {
+    fail('Two column orders fit. Add a header line: study, mean, SD, n, mean, SD, n')
+  }
+  return finish(options[0].rows)
+}
+
+// Match values at the coarser printed precision. Signs are evaluated separately.
+const eps = 1e-10
+const close = (x,y,t) => Math.abs(x-y) <= t + eps
+const near = (x,y,t) => y > 0 && close(x,y,t*y)
+function halfWidth(low, high) {
+  const l = number(low), h = number(high)
+  if (l && h && h.v > l.v) return {v:(h.v-l.v)/2, r:(l.r+h.r)/2}
+}
+
+function postedArm(m, c, x) {
+  const id = x.groupId, mean = number(x.value), spread = number(x.spread)
+  if (!id || !mean) return
+  const denoms = [...(c.denoms || []), ...(m.denoms || [])]
+  const counts = denoms.filter(d => !d.units || /participant|subject|patient|people/i.test(d.units))
+  const n = number((counts.length ? counts : denoms).flatMap(d => d.counts || [])
+    .find(v => v.groupId === id)?.value, true)?.v
+  const label = (m.dispersionType || '').replace(/_/g,' ')
+  const kind = /standard error|^se[m]?$/i.test(label) ? 'SE' : /standard deviation|^sd$/i.test(label) ? 'SD' : label
+  const level = Number(label.match(/\b\d+(?:\.\d+)?\b/)?.[0] ?? 95)
+  const ci = [90,95,99].includes(level) && !/range|quartile|one.sided/i.test(label) ? halfWidth(x.lowerLimit,x.upperLimit) : null
+  if (ci) Object.assign(ci,{level,se:ci.v/student(level,n-1),most:ci.v/quantile(level)})
+  const root = Math.sqrt(n)
+  const se = kind === 'SE' ? spread?.v : kind === 'SD' ? spread?.v/root : ci?.se
+  // How far the rounding of the posted number lets the SD move.
+  const loose = kind === 'SD' ? spread?.r : kind === 'SE' ? spread?.r*root : ci?.r*ci?.se/ci?.v*root
+  return {id, title:m.groups?.find(g => g.id === id)?.title || id, n, kind,
+    mean:mean.v, dm:mean.r, spread:spread?.v, ds:spread?.r, ci, se, loose, sd:kind === 'SD' ? spread?.v : se*root}
+}
+
+// Two-sided normal quantile for a stated confidence level (Abramowitz and Stegun 26.2.23, error below 0.00045).
+function quantile(level) {
+  const p = (1+level/100)/2, t = Math.sqrt(-2*Math.log(1-p))
+  return t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t**3)
+}
+// Student's t for the same level (Abramowitz and Stegun 26.7.5), for intervals of small groups.
+function student(level, df) {
+  const z = quantile(level)
+  if (!(df > 0)) return z
+  return z+(z**3+z)/4/df+(5*z**5+16*z**3+3*z)/96/df**2+(3*z**7+19*z**5+17*z**3-15*z)/384/df**3
+    +(79*z**9+776*z**7+1482*z**5-1920*z**3-945*z)/92160/df**4
+}
+// The record can be wrong too. Its own comparisons of groups have a standard error,
+// posted directly or as a confidence interval. Ask which reading of the posted spread,
+// SE or SD, reproduces it. Adjusted analyses are more precise, so a factor of 1.6 is
+// allowed; beyond that the nearer reading wins only if it is nearer by far. The label belongs to the whole outcome, so if these two groups
+// were not compared, comparisons among the other groups may speak.
+function evidence(m, [a,b], arms, crossover) {
+  const widths = [], votes = []
+  let supports = false, conflict = false
+  const off = (x,y) => Math.abs(Math.log(x/y))
+  for (const z of m.analyses || []) {
+    if (z.groupIds?.length !== 2 || /ratio|odds|hazard/i.test(z.paramType)) continue
+    const [p,q] = z.groupIds.map(id => arms.find(x => x.id === id))
+    if (!p || !q || p === q) continue
+    const mine = [p,q].every(x => x === a || x === b)
+    const d = number(z.paramValue), gap = d ? Math.abs(Math.abs(d.v)-Math.abs(p.mean-q.mean)) : Infinity
+    const same = d && close(gap,0,p.dm+q.dm+d.r)
+    if (mine && d) same ? supports = true : conflict = true
+    const w = halfWidth(z.ciLowerLimit,z.ciUpperLimit), level = parseFloat(z.ciPctValue)
+    const interval = w && level >= 50 && level < 100 && !/ONE_SIDED/i.test(z.ciNumSides)
+    if (mine && interval && level === 95 && (same || !d)) widths.push(w)
+    const se = interval ? w.v/student(level,p.n+q.n-2) : /STANDARD_ERROR/i.test(z.dispersionType) && number(z.dispersionValue)?.v
+    const root = x => x.spread/Math.sqrt(x.n), pairs = {SE:Math.hypot(p.spread,q.spread),SD:Math.hypot(root(p),root(q))}
+    const own = off(se,pairs[a.kind] ?? Math.hypot(p.se,q.se)), other = a.kind === 'SE' ? off(se,pairs.SD) : a.kind === 'SD' ? off(se,pairs.SE) : Infinity
+    // Within-person comparisons are far more precise, so they can confirm a label but not refute it.
+    const near = Math.min(own,other), clear = near < Math.log(1.6) || 2*near <= Math.max(own,other)
+    if (near < Math.log(4) && !(crossover && other < own)) votes.push({far:+!mine,gap,label:!clear ? 'open' : own <= other ? 'confirmed' : 'doubtful'})
+  }
+  // These two groups first, then the comparison closest to the posted means.
+  const first = votes.sort((x,y) => x.far-y.far || x.gap-y.gap)[0]
+  const label = first?.label || (a.kind === 'SE' || a.kind === 'SD' ? 'unconfirmed' : 'interval')
+  return {widths, supports, conflict, label, doubtful:label === 'doubtful'}
+}
+
+function reading(rows, pair, proof) {
+  const both = fn => rows.every((r,i) => fn(r,pair[i]))
+  const equals = (r,x,t) => x > 0 && close(r.sd,x,Math.max(r.ds,t))
+  if (proof.doubtful) return 'record label doubtful'
+  if (pair[0].kind === 'SD') {
+    const sameSD = (r,p) => equals(r,p.spread,p.ds)
+    if (both(sameSD)) return 'ok'
+    if (both((r,p) => !sameSD(r,p) && [p.n,r.n].some(n => equals(r,p.spread/Math.sqrt(n),r.ds)))) return 'SE'
+  } else {
+    if (both((r,p) => near(r.sd,p.sd,0.15) || close(r.sd,p.sd,r.ds))) return 'ok, converted'
+    // Coarse rounding on either side can make a correct SD look like something else.
+    if (both((r,p) => close(r.sd,p.sd,0.15*p.sd+r.ds+p.loose))) return 'spread not explained'
+    // From an interval, people derive the standard error with 1.96 or with t.
+    if (both((r,p) => equals(r,p.se,p.kind === 'SE' ? p.ds : r.ds) ||
+      (p.ci && p.kind !== 'SE' && r.sd+r.ds+eps >= p.se && r.sd-r.ds <= p.ci.most+eps))) return 'SE'
+  }
+  if (rows[0].sd === rows[1].sd && proof.widths.some(w => both(r => equals(r,w.v,w.r)))) return 'CI'
+  // A coarsely rounded 90% or 99% half-width can also resemble 1.96 SE.
+  if (both((r,p) => p.ci && equals(r,p.ci.v,p.ci.r))) return pair[0].ci.level === 95 ? 'CI' : 'spread not explained'
+  // Common normal approximations to an arm's 95% interval run from 1.96 to 2 SE.
+  if (both((r,p) => p.se > 0 && r.sd+r.ds+eps >= 1.96*p.se && r.sd-r.ds <= Math.max(2,student(95,p.n-1))*p.se+eps)) return 'CI'
+  return 'spread not explained'
+}
+
+function candidate(row, pair, m, arms, crossover) {
+  const rows = row.arms
+  const delta = rows.map((r,i) => Math.abs(Math.abs(r.mean)-Math.abs(pair[i].mean)))
+  if (rows.some((r,i) => delta[i] > r.dm+pair[i].dm+eps)) return
+  const proof = evidence(m,pair,arms,crossover)
+  // If agreement needs both rounding allowances, require an independent difference too.
+  const signs = rows.map((r,i) => r.mean*pair[i].mean < 0)
+  const aligned = rows.map((r,i) => signs[i] ? -r.mean : r.mean)
+  if (rows.some((r,i) => delta[i] > Math.max(r.dm,pair[i].dm)+eps) &&
+      !(proof.supports && close(aligned[0]-aligned[1],pair[0].mean-pair[1].mean,rows[0].dm+rows[1].dm))) return
+  const gaps = rows.map((r,i) => Number.isSafeInteger(pair[i].n) && pair[i].n >= 2
+    ? Math.abs(r.n-pair[i].n)/pair[i].n : 1)
+  // Counts of eyes, teeth or lesions are not group sizes.
+  const weak = Math.max(...gaps) > 0.35 || Boolean(m.typeUnitsAnalyzed)
+  const status = reading(rows,pair,proof)
+  const explained = ['ok','ok, converted','SE','CI'].includes(status)
+  const single = signs[0] !== signs[1]
+  // A zero comparator cannot distinguish a sign convention from a missing sign.
+  if (single && pair.some((p,i) => !p.mean || !rows[i].mean)) return
+  // Either side can lose a minus. Blame the table only if the record's own comparison agrees with the record.
+  const sign = single && (!explained || weak || !proof.supports), swapped = status === 'SE' || status === 'CI'
+  // The record compares these groups, but its comparison fits neither reading: a question, not a correction.
+  const note = sign && !(swapped && !weak), unsettled = swapped && proof.label === 'open'
+  const proven = !note && !weak && !unsettled && explained && pair.every(p => p.sd > 0 && Number.isFinite(p.sd)) && (single || swapped)
+  // How many digits agree, in all four numbers. With many outcomes in a record, few digits can agree by chance.
+  const shared = (x,t) => Math.max(0,Math.log10(Math.abs(x)/t))
+  const digits = rows.reduce((s,r,i) => s+shared(r.mean,Math.max(r.dm,pair[i].dm))
+    +shared(r.sd,Math.max(r.ds,status === 'SE' && pair[i].kind === 'SE' ? pair[i].ds : 0)),0)
+  const range = p => (status === 'SE' || status === 'CI') && p.loose > 0.1*p.sd ? {range:[p.sd-p.loose,p.sd+p.loose]} : {}
+  const corrected = proven ? rows.map((r,i) => ({...r,...range(pair[i]),mean:single && !sign ? aligned[i] : r.mean,
+    sd:swapped ? pair[i].sd : r.sd})) : undefined
+  return {status:note ? 'check the sign' : status, proven, lost_sign:single && !sign, check_sign:sign, reversed:signs.every(Boolean), weak, pair, corrected, unsettled, record_label:proof.label,
+    differenceHalfWidths:proof.widths.map(w => w.v),
+    digits, sizes:!weak && Math.max(...gaps) > 0.1,
+    // A row that matches one posted outcome is not blamed for resembling another.
+    rank:[note ? 4 : status === 'record label doubtful' ? 1 : !explained ? 3 : weak ? 2 : +proven,gaps[0]+gaps[1],+single,delta[0]+delta[1]]}
+}
+
+function compareRank(a,b) {
+  return a.rank.map((x,i) => x-b.rank[i]).find(d => Math.abs(d)>eps) || 0
+}
+
+export function compareRow(row, records) {
+  const matches = []
+  let posted = false, tried = 0
+  for (const {nct,record} of records) {
+    const crossover = /crossover/i.test(record.protocolSection?.designModule?.designInfo?.interventionModel)
+    for (const m of record.resultsSection?.outcomeMeasuresModule?.outcomeMeasures || []) {
+      posted = true
+      if (m.paramType && !/mean/i.test(m.paramType)) continue
+      if (/geometric|\blog\b/i.test([m.paramType,m.dispersionType].join(' ').replace(/_/g,' ')) || /geometric mean/i.test(m.title)) continue
+      for (const c of m.classes || []) for (const k of c.categories || []) {
+        const arms = (k.measurements || []).map(x => postedArm(m,c,x)).filter(Boolean)
+        for (const a of arms) for (const b of arms) if (a.id !== b.id) {
+          tried++
+          const hit = candidate(row,[a,b],m,arms,crossover)
+          if (hit) matches.push({...hit,nct,outcome:[m.title,c.title,k.title].filter(Boolean).join(' / ')})
+        }
+      }
+    }
+  }
+  const best = matches.sort(compareRank)[0]
+  if (!best) return {proven:false,lost_sign:false,status:posted ? 'no matching outcome' : 'no posted results'}
+  const tied = matches.filter(m => !compareRank(best,m))
+  const verdicts = unique(tied.map(m => JSON.stringify([m.status,m.lost_sign,m.corrected])))
+  if (verdicts.length > 1) return {status:'ambiguous',proven:false,lost_sign:false,alternatives:tied}
+  // A hundred times less likely than one chance match in this record, or only a question.
+  if (best.proven && best.digits < 2+Math.log10(tried)) {
+    return {...best,proven:false,lost_sign:false,chance:true,possible:best.corrected,corrected:undefined,was_sign:best.lost_sign,alternatives:tied.slice(1)}
+  }
+  return {...best, alternatives:tied.slice(1)}
+}
+
+// Only trial numbers, sponsor codes, trial names and publication numbers enter URLs, never values.
+const ct = 'https://clinicaltrials.gov/api/v2/studies'
+const europe = 'https://www.ebi.ac.uk/europepmc/webservices/rest'
+const fold = s => s.normalize('NFKD').toLowerCase().replace(/\p{M}|['’.-]/gu,'').trim()
+const plain = s => s.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&apos;|&#39;/g,"'").trim()
+
+export function references(xml) {
+  return [...xml.matchAll(/<ref(?=[\s>])[^>]*>([\s\S]*?)<\/ref>/gi)].map(([,s],i) => {
+    const text = plain(s.replace(/<label\b[^>]*>.*?<\/label>/gi,''))
+    const surname = s.match(/<surname\b[^>]*>([^<]+)/i)?.[1] || text.match(/[\p{L}'’-]+/u)?.[0]
+    const year = s.match(/<year\b[^>]*>\s*(\d{4})/i)?.[1] || text.match(/\b(?:19|20)\d\d/i)?.[0]
+    const pmid = s.match(/<pub-id\b[^>]*["']pmid["'][^>]*>\s*(\d+)/i)?.[1] || s.match(/(?:PMID\s*:?\s*|pubmed\/)(\d+)/i)?.[1]
+    const doi = s.match(/\b10\.\d{4,9}\/[-._;()/:A-Z0-9]+/i)?.[0].replace(/\.$/,'')
+    const no = Number(s.match(/<label\b[^>]*>\D*(\d+)/i)?.[1]) || i+1
+    return {surname:fold(plain(surname || '')),year,pmid,doi,no,text}
+  })
+}
+
+// A trial's own name in the row: SUSTAIN 1, SURPASS-2, (Kestrel).
+function trialName(label) {
+  const hit = label.match(/\(([A-Z][a-zA-Z]{3,})\)/) || label.match(/(?:^|[\s(])([A-Z][A-Z]{3,}[A-Za-z]*(?:[- ]\d{1,2}(?!\d))?)/)
+  return hit?.[1].trim()
+}
+const sameName = (a,b) => a && b && a.toLowerCase().replace(/[^a-z0-9]/g,'') === b.toLowerCase().replace(/[^a-z0-9]/g,'')
+// One letter added, lost or changed.
+function oneOff(a,b) {
+  if (Math.min(a.length,b.length) < 6 || Math.abs(a.length-b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i)
+}
+// Which entries of the review's reference list a row may mean, from the surest clue down.
+function cited(row, refs) {
+  const byDoi = refs.filter(r => row.doi && r.doi && row.doi.toLowerCase() === r.doi.toLowerCase())
+  if (byDoi.length) return byDoi
+  const number = row.label.match(/\[(\d{1,3})\]/)?.[1]
+  if (number) return refs.filter(r => r.no === +number).slice(0,1)
+  const [prefix,year] = row.label.split(/(?<!\d)((?:19|20)\d\d)(?!\d)/)
+  const name = fold(prefix).replace(/^(?:\p{L}{1,2}\s+)+(?=\p{L}{3})/u,'')
+  const starts = r => r.surname && (name === r.surname || name.startsWith(r.surname+' ') || name.startsWith(r.surname+','))
+  // Online and print years differ. Without a year, every entry by that author stays possible.
+  for (const same of [starts,r => oneOff(name.split(/[\s,(]/)[0],r.surname)]) {
+    const mine = refs.filter(same)
+    if (!year && mine.length) return mine.slice(0,4)
+    for (const gap of [0,1,2]) {
+      const near = mine.filter(r => Math.abs(r.year-year) === gap)
+      if (near.length) return near.slice(0,4)
+    }
+  }
+  const own = trialName(row.label)
+  if (!own) return []
+  const words = new RegExp('(?<![\\w])'+own.replace(/[- ]/g,'[- ]?')+'(?![\\w]|[- ]\\d)','i')
+  return refs.filter(r => words.test(r.text)).slice(0,4)
+}
+
+function lookup({fetchJson,fetchText,pmc,search = true,pause = ms => new Promise(done => setTimeout(done,ms)),retries = 4}) {
+  const cache = new Map()
+  async function request(url, read, validate) {
+    for (let i = 0; ; i++) {
+      try {
+        const data = await read(url)
+        if (validate(data)) return data
+      } catch { /* Report an unavailable service separately from an empty result. */ }
+      if (i >= retries) return null
+      await pause(250 * 2**i)
+    }
+  }
+  return async row => {
+    const failed = []
+    async function get(url, validate, read = fetchJson) {
+      if (!cache.has(url)) cache.set(url,request(url,read,validate))
+      const data = await cache.get(url)
+      if (!data) failed.push(url.startsWith(ct) ? 'ClinicalTrials.gov' : 'Europe PMC')
+      return data
+    }
+    let ids = row.ncts, pmids = row.pmid ? [row.pmid] : []
+    if (!ids.length && !pmids.length && pmc) {
+      const xml = await get(`${europe}/${pmc}/fullTextXML`,x => typeof x === 'string' && /<article\b|<ref[- >]/i.test(x),fetchText)
+      for (const ref of cited(row,references(xml || ''))) {
+        if (ref.pmid) pmids.push(ref.pmid)
+        else if (ref.doi) {
+          const data = await get(europe+'/search?query='+encodeURIComponent('DOI:"'+ref.doi+'"')+'&format=json',
+            d => Array.isArray(d.resultList?.result))
+          for (const x of data?.resultList.result || []) {
+            const id = x.pmid || (x.source === 'MED' && x.id)
+            if (/^\d+$/.test(id)) pmids.push(id)
+          }
+        }
+      }
+    }
+    if (!ids.length) for (const pmid of unique(pmids)) {
+      const data = await get(ct+'?format=json&fields=NCTId&pageSize=20&filter.advanced='+encodeURIComponent('AREA[ReferencePMID]'+pmid),
+        d => Array.isArray(d.studies))
+      ids = unique(ids.concat((data?.studies || []).flatMap(d => trials(d.protocolSection?.identificationModule?.nctId || ''))))
+    }
+    // The registry does not list the paper. The paper's abstract often names the trial.
+    if (!ids.length) for (const pmid of unique(pmids)) {
+      const data = await get(europe+'/search?query='+encodeURIComponent('EXT_ID:'+pmid+' AND SRC:MED')+'&format=json&resultType=core',
+        d => Array.isArray(d.resultList?.result))
+      ids = unique(ids.concat(trials(JSON.stringify(data?.resultList.result[0]?.abstractText || ''))))
+    }
+    // Last, ask the registry for a sponsor's protocol code or the trial's name.
+    let searched = false
+    if (!ids.length && search) {
+      const code = row.label.match(/\b(?:[A-Z]{1,4}\d{5,}|[A-Z]{1,4}\d{0,3}-\d{2,}[A-Z0-9-]*)\b/)?.[0], own = trialName(row.label)
+      const ask = code ? 'query.id='+code : own && 'filter.advanced='+encodeURIComponent('AREA[Acronym]"'+own+'"')
+      const data = ask && await get(ct+'?format=json&fields=NCTId,Acronym&pageSize=20&'+ask,d => Array.isArray(d.studies))
+      const found = (data?.studies || []).map(d => d.protocolSection.identificationModule).filter(m => code || sameName(m.acronym,own))
+      ids = unique(found.map(m => m.nctId)).slice(0,4)
+      searched = ids.length > 0
+    }
+    const records = []
+    for (const nct of ids) {
+      const record = await get(`${ct}/${nct}?format=json`,d => d && typeof d === 'object' &&
+        (d.protocolSection?.identificationModule?.nctId ?? nct) === nct)
+      if (record) records.push({nct,record})
+    }
+    const match = compareRow(row,records)
+    if (!ids.length) match.status = pmids.length ? 'no linked trial' : 'no trial number given'
+    if (failed.length) {
+      match.status = 'could not reach'
+      match.services = unique(failed)
+      match.proven = match.lost_sign = false
+      delete match.corrected
+    }
+    return {...row,ncts:ids,...match,...(searched && {searched})}
+  }
+}
+
+// Format only at presentation time. Retain the first nonzero digit for tiny estimates.
+const decimals = new Intl.NumberFormat('en',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2})
+export function formatResult(x) {
+  return x && Math.abs(x) < .005 ? x.toPrecision(1) : decimals.format(x || 0)
+}
+
+// Inverse-variance estimates. The input group sizes stay fixed in every scenario.
+function interval(value, variance) {
+  const se = Math.sqrt(variance)
+  if (!Number.isFinite(value) || !(se > 0) || !Number.isFinite(1/variance) || !Number.isFinite(se)) fail('Values outside numeric range')
+  return {value,se,low:value-1.96*se,high:value+1.96*se}
+}
+export function effect([a,b], measure) {
+  const diff = a.mean-b.mean, N = a.n+b.n
+  if (measure === 'MD') return interval(diff,a.sd**2/a.n+b.sd**2/b.n)
+  const sp = Math.sqrt(((a.n-1)*a.sd**2+(b.n-1)*b.sd**2)/(N-2))
+  const g = (1-3/(4*N-9))*diff/sp
+  return interval(g,N/(a.n*b.n)+g*g/(2*(N-3.94)))
+}
+const sum = (xs,fn) => xs.reduce((s,x) => s+fn(x),0)
+export function pool(effects, model) {
+  if (effects.length < 2) return null
+  let tau2 = 0
+  const weight = e => 1/(e.se**2+tau2)
+  const average = () => sum(effects,e => weight(e)*e.value)/sum(effects,weight)
+  if (model === 'random') {
+    const fixed = average()
+    const q = sum(effects,e => weight(e)*(e.value-fixed)**2)
+    const c = sum(effects,weight)-sum(effects,e => weight(e)**2)/sum(effects,weight)
+    tau2 = Math.max(0,(q-effects.length+1)/c)
+  }
+  return {...interval(average(),1/sum(effects,weight)),tau2}
+}
+
+function hint(row,rows) {
+  const others = rows.filter(r => r !== row).flatMap(r => r.arms.map(a => a.sd)).sort((a,b) => a-b)
+  const mid = others.length/2, median = (others[mid-1]+others[mid])/2
+  return row.arms.map(({sd,n}) => sd < median/4 && nearFactor(sd*Math.sqrt(n),median))
+}
+const nearFactor = (x,y) => x >= y/2 && x <= 2*y
+const significant = e => e.low > 0 || e.high < 0
+// Rows without a correction that still need a person's eye.
+export const open = r => Boolean(!r.proven && (r.chance || r.unsettled || r.check_sign || r.weak || r.hint ||
+  ['spread not explained','record label doubtful','ambiguous'].includes(r.status)))
+// A review may count improvement as positive. The other rows show which way this table points.
+function orient(rows) {
+  const sure = rows.filter(r => r.pair && !r.lost_sign && !r.check_sign && /^(?:ok|SE|CI)/.test(r.status) && r.arms.some(a => a.mean))
+  const turned = sure.filter(r => r.reversed).length, balance = 2*turned-sure.length
+  for (const r of rows) if (r.lost_sign) {
+    if (balance > 0) for (const a of r.corrected) a.mean *= -1
+    if (balance) continue
+    Object.assign(r,{lost_sign:false,check_sign:true})
+    if (r.status === 'SE' || r.status === 'CI') r.corrected.forEach((a,i) => a.mean = r.arms[i].mean)
+    else { Object.assign(r,{status:'check the sign',proven:false}); delete r.corrected }
+  }
+}
+export async function checkTable(input,options = {}) {
+  const {measure='MD',model='random'} = options
+  const pmc = (options.pmc || '').trim().toUpperCase()
+  if (pmc && !/^PMC\d+$/.test(pmc)) fail('Expected a review number like PMC123')
+  if (!['MD','SMD'].includes(measure) || !['random','fixed'].includes(model)) fail('Choose MD or SMD and random or fixed')
+  const find = lookup({...options,pmc})
+  const parsed = parseTable(input), rows = []
+  options.onStart?.(parsed)
+  let next = 0, done = 0
+  async function work() {
+    while (next < parsed.length) {
+      const i = next++
+      rows[i] = await find(parsed[i])
+      options.onRow?.(++done,parsed.length)
+    }
+  }
+  await Promise.all([work(),work(),work(),work()])
+  // Few agreeing digits count when the other rows say the same: this SD is several times too small.
+  if (measure === 'MD') for (const row of rows) if (row.chance && hint(row,rows).every(Boolean)) {
+    Object.assign(row,{proven:true,chance:false,lost_sign:row.was_sign,corrected:row.possible})
+  }
+  orient(rows)
+  for (const row of rows) {
+    row.entered = effect(row.arms,measure)
+    row.after = effect(row.corrected || row.arms,measure)
+    if (measure === 'MD' && !row.pair && !row.alternatives) {
+      const arms = hint(row,rows)
+      if (arms.some(Boolean)) {
+        row.hint = 'looks too small'
+        row.hintedArms = arms
+        row.hypothetical = effect(row.arms.map((a,i) => arms[i] ? {...a,sd:a.sd*Math.sqrt(a.n)} : a),measure)
+      }
+    }
+  }
+  const entered = pool(rows.map(r => r.entered),model), corrected = pool(rows.map(r => r.after),model)
+  const hinted = rows.some(r => r.hint) ? pool(rows.map(r => r.hypothetical || r.after),model) : null
+  return {measure,model,rows,ignored:parsed.ignored,proven:rows.filter(r => r.proven).length,entered,corrected,hinted,
+    directionSame:entered && Math.sign(entered.value) === Math.sign(corrected.value),
+    significanceSame:entered && significant(entered) === significant(corrected)}
+}
+
+const demo = {"example":"study,nct,mean1,sd1,n1,mean2,sd2,n2\r\nMurakami 2015,NCT01552057,-2.22,4.28,191,-1.76,4.47,195\r\nUchio 2018,NCT02248480,-2.42,0.14,177,-1.52,0.14,176\r\nWang 2017,NCT01931475,-2.39,0.14,172,-1.83,0.14,177\r\n","snapshots":{"NCT01552057":{"resultsSection":{"outcomeMeasuresModule":{"outcomeMeasures":[{"type":"PRIMARY","title":"Change From Baseline to 14-Week Endpoint in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (MMRM)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.90","spread":"0.23"},{"groupId":"OG001","value":"-1.58","spread":"0.23"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0988","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.32","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.70","ciUpperLimit":"0.06"}]},{"type":"SECONDARY","title":"Patients Global Impression of Improvement (PGI-I) at Endpoint","description":"PGI-I measures the participant's perception of improvement at the time of assessment compared with the start of treatment. Scores ranged from 1 (very much better) to 7 (very much worse). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"2.83","spread":"0.16"},{"groupId":"OG001","value":"3.32","spread":"0.16"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0003","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.49","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.76","ciUpperLimit":"-0.22"}]},{"type":"SECONDARY","title":"Clinical Global Impression of Improvement (CGI-I) at Endpoint","description":"CGI-I measures the clinician's perception of participant improvement at the time of assessment (compared with the start of treatment). Scores ranged from 1 (very much better) to 7 (very much worse). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"2.83","spread":"0.15"},{"groupId":"OG001","value":"3.27","spread":"0.16"}]}]}],"analyses":[{"groupIds":["OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0012","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.44","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.71","ciUpperLimit":"-0.18"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in Fibromyalgia Impact Questionnaire (FIQ)","description":"FIQ is a 20-item, self-administered questionnaire using Likert-type scales to measure participant (pt) outcomes over the past week. Items 1 through 11 measured physical functioning on 4-point scales. Items 12 and 13 measured the number of days a pt felt well and days a pt was unable to work due to fibromyalgia symptoms. Items 14 through 20 were 11-point scales on which a pt rated work difficulty, pain, fatigue, morning tiredness, stiffness, anxiety, and depression. If a pt did not do all the tasks listed, those items were deleted from scoring. Algorithms were used to determine total FIQ scores which ranged from 0 to 100; higher scores indicated a more negative impact. LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between administration groups as fixed effects, and baseline as well as the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-18.41","spread":"2.57"},{"groupId":"OG001","value":"-13.05","spread":"2.65"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0073","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-5.35","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-9.26","ciUpperLimit":"-1.45"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in 36-Item Short-Form (SF-36) Health Survey Domain Scores","description":"The SF-36 Health Survey is a generic, health-related survey assessing the participant's quality of life on 8 domains: physical functioning, daily functioning (physical), bodily pain, general health, vitality, social functioning, daily functioning (emotional), and mental health. Each domain was scored by summing individual items pertaining to that domain and transforming scores into a 0 to 100 scale, with higher scores indicating better health status or functioning. LS mean was calculated using an ANCOVA approach including administration groups as fixed effects, and baseline as well as the presence or absence of complication by major depressive disorder as covariates.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity); LOCF values were used.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, up to 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"title":"Physical Functioning","categories":[{"measurements":[{"groupId":"OG000","value":"7.40","spread":"2.13"},{"groupId":"OG001","value":"3.06","spread":"2.15"}]}]},{"title":"Role-Physical","categories":[{"measurements":[{"groupId":"OG000","value":"8.20","spread":"2.96"},{"groupId":"OG001","value":"0.44","spread":"2.98"}]}]},{"title":"Bodily Pain","categories":[{"measurements":[{"groupId":"OG000","value":"10.95","spread":"2.07"},{"groupId":"OG001","value":"5.28","spread":"2.08"}]}]},{"title":"General Health","categories":[{"measurements":[{"groupId":"OG000","value":"6.55","spread":"1.92"},{"groupId":"OG001","value":"3.31","spread":"1.94"}]}]},{"title":"Vitality","categories":[{"measurements":[{"groupId":"OG000","value":"10.05","spread":"2.51"},{"groupId":"OG001","value":"3.35","spread":"2.53"}]}]},{"title":"Social Functioning","categories":[{"measurements":[{"groupId":"OG000","value":"10.32","spread":"3.04"},{"groupId":"OG001","value":"3.28","spread":"3.06"}]}]},{"title":"Role-Emotional","categories":[{"measurements":[{"groupId":"OG000","value":"5.50","spread":"3.35"},{"groupId":"OG001","value":"-3.63","spread":"3.36"}]}]},{"title":"Mental Health","categories":[{"measurements":[{"groupId":"OG000","value":"5.91","spread":"2.51"},{"groupId":"OG001","value":"-2.00","spread":"2.52"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"groupDescription":"Physical Functioning","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0049","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"4.34","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"1.32","ciUpperLimit":"7.35"},{"groupIds":["OG000","OG001"],"groupDescription":"Role-Physical","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0003","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"7.76","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"3.57","ciUpperLimit":"11.94"},{"groupIds":["OG000","OG001"],"groupDescription":"Bodily Pain","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0002","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"5.67","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"2.76","ciUpperLimit":"8.59"},{"groupIds":["OG000","OG001"],"groupDescription":"General Health","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0192","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"3.25","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"0.53","ciUpperLimit":"5.96"},{"groupIds":["OG000","OG001"],"groupDescription":"Vitality","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0002","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"6.70","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"3.15","ciUpperLimit":"10.25"},{"groupIds":["OG000","OG001"],"groupDescription":"Social Functioning","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0014","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"7.04","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"2.74","ciUpperLimit":"11.34"},{"groupIds":["OG000","OG001"],"groupDescription":"Role-Emotional","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0002","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"9.12","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"4.41","ciUpperLimit":"13.83"},{"groupIds":["OG000","OG001"],"groupDescription":"Mental Health","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"\u003c0.0001","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"7.91","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"4.39","ciUpperLimit":"11.43"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in Beck Depression Inventory-II (BDI-II)","description":"The BDI-II is a 21-item self-administered questionnaire designed to assess the characteristics of depression. Each item was scored on a 4-point scale ranging from 0 (not present) to 3 (present in the extreme) and was summed to give a total BDI-II score. A total BDI-II score of 0 through 13 was considered minimal, 14 through 19 was mild, 20 through 28 was moderate, and 29 through 63 was severe depression symptoms. LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups and as fixed effects, and baseline as well as the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-4.07","spread":"0.84"},{"groupId":"OG001","value":"-1.22","spread":"0.85"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0002","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-2.85","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-4.32","ciUpperLimit":"-1.38"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in Widespread Pain Index (WPI) and Symptom Severity (SS) in American College of Rheumatology (ACR) Fibromyalgia Diagnostic Criteria 2010","description":"WPI: Participant-reported areas (out of 19 points on the body) in which the participant had pain in the past week. WPI scores ranged from 0 (no areas) to 19 (all areas). SS: The sum of severity scores for fatigue, waking unrefreshed, and cognitive symptoms \\[each rated from 0 (no problem) to 3 (severe; life-disturbing problems)\\] plus the severity of somatic symptoms in general \\[rated from 0 (no symptoms) to 3 (a great deal of symptoms)\\]. The total SS score ranged from 0 and 12. LS mean was calculated using an MMRM approach including administration groups, observation points, interaction between the administration groups and the observation points as fixed effects, and baseline as well as the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"title":"WPI","categories":[{"measurements":[{"groupId":"OG000","value":"-2.34","spread":"0.58"},{"groupId":"OG001","value":"-1.06","spread":"0.60"}]}]},{"title":"SS","categories":[{"measurements":[{"groupId":"OG000","value":"-1.37","spread":"0.27"},{"groupId":"OG001","value":"-1.00","spread":"0.28"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"groupDescription":"WPI","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0029","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-1.28","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-2.12","ciUpperLimit":"-0.44"},{"groupIds":["OG000","OG001"],"groupDescription":"Symptom Severity","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0906","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.36","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.79","ciUpperLimit":"0.06"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in Average Pain and Worst Pain Severity Score Within 24-Hours in Participant Diary","description":"Each morning participants rated their average pain and worst pain within the past 24 hours on separate 11-point Likert scales with scores ranging from 0 (no pain) through 10 (worst possible pain). These scores were then averaged for the week and compared to baseline. LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and baseline as well as the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"title":"Average Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.82","spread":"0.18"},{"groupId":"OG001","value":"-1.48","spread":"0.18"}]}]},{"title":"Worst Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.81","spread":"0.19"},{"groupId":"OG001","value":"-1.34","spread":"0.19"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"groupDescription":"Average Pain","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0755","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.33","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.70","ciUpperLimit":"0.03"},{"groupIds":["OG000","OG001"],"groupDescription":"Worst Pain","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0232","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.47","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.88","ciUpperLimit":"-0.06"}]},{"type":"SECONDARY","title":"Change From Baseline to 14-Week Endpoint in Brief Pain Inventory-Severity (BPI-S) and Brief Pain Inventory-Interference (BPI-I) Scores on the BPI-Modified Short Form","description":"BPI-S and BPI-I are self-reported scales measuring severity of pain and interference on function, respectively. Severity scores ranged from 0 (no pain) to 10 (severe pain) for each question assessing worst pain, least pain, and pain right now. Interference scores ranged from 0 (does not interfere) to 10 (completely interferes) for each question assessing interference of pain in past 24 hours with general activity, mood, walking ability, normal work, relations with other people, sleep, and enjoyment of life. Average interference was the average of non-missing scores of individual interference items. LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and baseline as well as the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"title":"Worst Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.91","spread":"0.26"},{"groupId":"OG001","value":"-1.35","spread":"0.26"}]}]},{"title":"Least Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.72","spread":"0.22"},{"groupId":"OG001","value":"-1.23","spread":"0.22"}]}]},{"title":"Pain Right Now","categories":[{"measurements":[{"groupId":"OG000","value":"-1.77","spread":"0.26"},{"groupId":"OG001","value":"-1.20","spread":"0.26"}]}]},{"title":"Interference With General Activity","categories":[{"measurements":[{"groupId":"OG000","value":"-2.22","spread":"0.31"},{"groupId":"OG001","value":"-1.76","spread":"0.32"}]}]},{"title":"Interference With Mood","categories":[{"measurements":[{"groupId":"OG000","value":"-2.17","spread":"0.32"},{"groupId":"OG001","value":"-1.42","spread":"0.33"}]}]},{"title":"Interference With Walking Ability","categories":[{"measurements":[{"groupId":"OG000","value":"-1.67","spread":"0.29"},{"groupId":"OG001","value":"-1.29","spread":"0.30"}]}]},{"title":"Interference With Normal Work","categories":[{"measurements":[{"groupId":"OG000","value":"-2.18","spread":"0.31"},{"groupId":"OG001","value":"-1.76","spread":"0.32"}]}]},{"title":"Interference With Relations With Other People","categories":[{"measurements":[{"groupId":"OG000","value":"-1.09","spread":"0.30"},{"groupId":"OG001","value":"-0.53","spread":"0.30"}]}]},{"title":"Interference With Sleep","categories":[{"measurements":[{"groupId":"OG000","value":"-1.82","spread":"0.35"},{"groupId":"OG001","value":"-1.57","spread":"0.36"}]}]},{"title":"Interference With Enjoyment of Life","categories":[{"measurements":[{"groupId":"OG000","value":"-1.90","spread":"0.31"},{"groupId":"OG001","value":"-1.24","spread":"0.32"}]}]},{"title":"Average Interference","categories":[{"measurements":[{"groupId":"OG000","value":"-1.95","spread":"0.27"},{"groupId":"OG001","value":"-1.44","spread":"0.27"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"groupDescription":"Worst Pain","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0126","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.56","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.99","ciUpperLimit":"-0.12"},{"groupIds":["OG000","OG001"],"groupDescription":"Least Pain","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0092","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.49","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.87","ciUpperLimit":"-0.12"},{"groupIds":["OG000","OG001"],"groupDescription":"Pain Right Now","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0083","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.57","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.00","ciUpperLimit":"-0.15"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With General Activity","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0807","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.46","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.98","ciUpperLimit":"0.06"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Mood","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0057","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.75","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.29","ciUpperLimit":"-0.22"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Walking Ability","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.1114","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.38","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.84","ciUpperLimit":"0.09"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Normal Work","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.1081","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.42","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.94","ciUpperLimit":"0.09"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Relationships With Other People","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0264","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.55","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.04","ciUpperLimit":"-0.07"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Sleep","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.3959","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.24","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.81","ciUpperLimit":"0.32"},{"groupIds":["OG000","OG001"],"groupDescription":"Interference With Enjoyment of Life","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0119","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.66","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.18","ciUpperLimit":"-0.15"},{"groupIds":["OG000","OG001"],"groupDescription":"Average Interference","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0222","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.52","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.96","ciUpperLimit":"-0.07"}]},{"type":"PRIMARY","title":"Change From Baseline to 2 Weeks in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (MMRM)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 2 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.00","spread":"0.21"},{"groupId":"OG001","value":"-0.60","spread":"0.22"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0113","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.40","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.71","ciUpperLimit":"-0.09"}]},{"type":"PRIMARY","title":"Change From Baseline to 4 Weeks in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (MMRM)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 4 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.55","spread":"0.22"},{"groupId":"OG001","value":"-0.94","spread":"0.22"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0005","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.61","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.94","ciUpperLimit":"-0.27"}]},{"type":"PRIMARY","title":"Change From Baseline to 6 Weeks in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (MMRM)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 6 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.81","spread":"0.22"},{"groupId":"OG001","value":"-1.09","spread":"0.23"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"\u003c0.0001","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.72","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.07","ciUpperLimit":"-0.37"}]},{"type":"PRIMARY","title":"Change From Baseline to 10 Weeks in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (MMRM)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). LS mean was calculated using an MMRM approach including administration groups, observation points, and interaction between the administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates; a linear model with unstructured error variance was applied.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity).","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 10 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.85","spread":"0.23"},{"groupId":"OG001","value":"-1.41","spread":"0.23"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0226","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"MMRM","paramType":"Mean Difference (Final Values)","paramValue":"-0.44","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.82","ciUpperLimit":"-0.06"}]},{"type":"PRIMARY","title":"Change From Baseline up to 14-Week Endpoint in the BPI 24-Hour Average Pain Severity Item of the BPI-Modified Short Form Score (ANCOVA)","description":"BPI 24-hour average pain severity is a self-reported scale that measures the severity of pain based on the average pain over the past 24-hours. Severity scores ranged from 0 (no pain) to 10 (severe pain). LS mean was calculated using an analysis of covariance (ANCOVA) approach including administration groups as fixed effects, and BPI average pain severity at baseline and the presence or absence of major depressive disorder as covariates.","populationDescription":"Randomized participants who received at least 1 dose of study drug and had at least 1 post-baseline measurement of primary efficacy (BPI 24-hour average pain severity); Last Observation Carried Forward (LOCF) values were used.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, up to 14 weeks","groups":[{"id":"OG000","title":"Duloxetine 60 mg","description":"Treatment Period: Up to 60-mg dose of duloxetine administered orally once daily for 14 weeks. During the first 2 weeks of treatment, participants gradually increased their dosage. Week 1: 20-mg dose of duloxetine (one 20-mg capsule, and 2 placebo capsules), Week 2: 40-mg dose of duloxetine (two 20-mg capsules and 1 placebo capsule), Weeks 3 to 14: 60-mg dose of duloxetine (three 20-mg capsules)."},{"id":"OG001","title":"Placebo","description":"Treatment Period: 3 placebo capsules administered orally once daily for 14 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"191"},{"groupId":"OG001","value":"195"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.60","spread":"0.26"},{"groupId":"OG001","value":"-1.22","spread":"0.26"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.0408","pValueComment":"Statistical tests were conducted at a 2-sided alpha level of 0.05.","statisticalMethod":"ANCOVA","paramType":"Mean Difference (Final Values)","paramValue":"-0.38","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.74","ciUpperLimit":"-0.02"}]}]}}},"NCT02248480":{"resultsSection":{"outcomeMeasuresModule":{"outcomeMeasures":[{"type":"PRIMARY","title":"Change From Baseline on the Brief Pain Inventory (BPI) 24-Hour Average Pain Score","description":"Brief Pain Inventory Severity: Average Pain Score: A self-reported scale that measures the severity of pain based on the average pain experienced during the past 24-hours. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and BPI average pain severity at baseline as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-2.57","spread":"0.12"},{"groupId":"OG001","value":"-1.80","spread":"0.12"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"nonInferiorityType":"SUPERIORITY_OR_OTHER_LEGACY","pValue":"\u003c.0001","statisticalMethod":"Mixed Models Analysis"}]},{"type":"SECONDARY","title":"Change From Baseline in Patient Global Impression of Improvement (PGI-Improvement)","description":"Patient's Global Impressions of Improvement Scale: PGI-I measures a participant's perception of improvement at the time of assessment compared with the start of treatment. Score ranges from 1 (very much better) to 7 (very much worse). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and PGI-severity at baseline as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 Weeks","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"2.23","spread":"0.09"},{"groupId":"OG001","value":"2.84","spread":"0.09"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the Clinical Global Impression of Severity (CGI-S)","description":"CSI-S measures severity of illness at the time of assessment compared with start of treatment with scores ranging from 1 (normal, not at all ill) to 7 (among the most extremely ill participants). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.71","spread":"0.07"},{"groupId":"OG001","value":"-1.22","spread":"0.07"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the 36-Item Short-Form Health Survey (SF-36)","description":"36-item Short-Form Health Survey: SF-36 Health Status Survey is a generic, health-related scale assessing participant's quality of life on 8 domains: physical functioning, social functioning, bodily pain, vitality, mental health, role-physical, role-emotional and general health. Domain scores: general health (range: 5-25); physical functioning (range: 10-30); role-physical (range: 4-8); role-emotional (range: 3-15); social functioning (range: 2-10); bodily pain (range: 2-12); vitality (range: 4-20); mental health (range: 5-25). Each raw scale score was converted to a scale score ranging from 0-100 points, , with higher values representing a better outcome \\[(Raw score) - min{raw score}\\] / (max {raw score} - min{raw score}) x 100\\]. Least squares (LS) mean was calculated using Analysis of covariance (ANCOVA) approach including administration groups as fixed effects, and baseline data as covariate.","populationDescription":"All participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"title":"Physical Functioning","categories":[{"measurements":[{"groupId":"OG000","value":"12.62","spread":"1.27"},{"groupId":"OG001","value":"6.23","spread":"1.27"}]}]},{"title":"Role (Physical)","categories":[{"measurements":[{"groupId":"OG000","value":"11.44","spread":"1.29"},{"groupId":"OG001","value":"3.66","spread":"1.30"}]}]},{"title":"Bodily Pain","categories":[{"measurements":[{"groupId":"OG000","value":"16.32","spread":"1.22"},{"groupId":"OG001","value":"9.63","spread":"1.22"}]}]},{"title":"General Health","categories":[{"measurements":[{"groupId":"OG000","value":"5.58","spread":"0.93"},{"groupId":"OG001","value":"1.82","spread":"0.94"}]}]},{"title":"Vitality","categories":[{"measurements":[{"groupId":"OG000","value":"3.99","spread":"1.04"},{"groupId":"OG001","value":"3.16","spread":"1.04"}]}]},{"title":"Social Functioning","categories":[{"measurements":[{"groupId":"OG000","value":"5.66","spread":"1.14"},{"groupId":"OG001","value":"2.54","spread":"1.15"}]}]},{"title":"Role (Emotional)","categories":[{"measurements":[{"groupId":"OG000","value":"6.32","spread":"1.27"},{"groupId":"OG001","value":"0.70","spread":"1.28"}]}]},{"title":"Mental Health","categories":[{"measurements":[{"groupId":"OG000","value":"3.02","spread":"0.99"},{"groupId":"OG001","value":"1.48","spread":"0.99"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the Beck Depression Inventory (BDI-II) Total Score","description":"Beck Depression Inventory-II: BDI-II is a 21-item, participant-completed questionnaire to assess characteristics of depression. Each of the 21 items corresponding to symptoms of depression were scored on a 4-point scale ranging from 0 to 3 and was summed to give a single score. A total score of 0-13 was considered minimal range, 14-19 was mild, 20-28 was moderate, and 29-63 was severe. Least squares (LS) mean was calculated using a ANCOVA approach' including administration groups as fixed effects, and baseline data as covariate.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-0.78","spread":"0.23"},{"groupId":"OG001","value":"-0.51","spread":"0.24"}]}]}]},{"type":"SECONDARY","title":"Percentage of Participants With Fall Events From Fall Questionnaire","description":"Participants evaluated their experience with and details of falls which were recorded.","populationDescription":"All randomized participants who received at least 1 dose of study drug.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Baseline through Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"178"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"10.1"},{"groupId":"OG001","value":"9.7"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the Western Ontario and McMaster Osteoarthritis Index (WOMAC) Questionnaire Total Score","description":"The 24-question WOMAC Osteoarthritis Index assesses osteoarthritis symptoms using pain (5 questions), stiffness (2 questions) and physical function (17 questions) subscales. The WOMAC Osteoarthritis Index version 3.1 was administered according to the study schedule. The WOMAC total score was calculated for each participant at each time point for analysis as the mean total score, range 0 (none) -96 (extreme). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-17.41","spread":"0.91"},{"groupId":"OG001","value":"-10.45","spread":"0.91"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the Patient Global Assessment Illness (PGAI) Score","populationDescription":"Zero participants analyzed. PGAI outcome measure was registered incorrectly thus no analysis produced.","reportingStatus":"POSTED","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days.\n\nDuloxetine: Administered orally"},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"0"},{"groupId":"OG001","value":"0"}]}]},{"type":"SECONDARY","title":"Change From Baseline on the 5 Dimension (EQ-5D) Version of the European Quality of Life Instrument","description":"The EQ-5D is a generic, multidimensional, health-related, quality-of-life instrument and was completed on five dimensions (mobility, self care, usual activities, pain/discomfort and anxiety/depression) to measure health-related quality of life on a scale from 0-1, with the higher score indicating a better health state perceived by the participant. The profile allows participants to rate their health state in 5 health domains: mobility, self-care, usual activities, pain/discomfort, and mood using a three level scale (no problem, some problems, and major problems). These combinations of attributes were converted into a weighted health-state Index Score according to the Japan population-based algorithm. Least squares (LS) mean was calculated using an ANCOVA approach including administration groups as fixed effects, and baseline data as covariate.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"0.12","spread":"0.01"},{"groupId":"OG001","value":"0.07","spread":"0.01"}]}]}]},{"type":"SECONDARY","title":"Change in Baseline in Brief Pain Inventory Severity and Interference Scores (BPI-S, BPI-I) Change From Baseline in BPI Pain Severity Items and Interference Items Score","description":"BPI-S and BPI-I are self-reported scales measuring severity of pain and interference on function. Severity scores: 0 (no pain) to 10 (severe pain) on each question assessing worst pain, least pain, and average pain in past 24 hours, and pain right now. Interference scores: 0 (does not interfere) to 10 (completely interferes) on each question assessing interference of pain in past 24 hours for general activity, mood, walking ability, normal work, relations with other people, sleep, and enjoyment of life. Average interference = average of non-missing scores of individual interference items. Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"title":"Worse Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-2.92","spread":"0.15"},{"groupId":"OG001","value":"-2.13","spread":"0.15"}]}]},{"title":"Least Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.61","spread":"0.11"},{"groupId":"OG001","value":"-1.05","spread":"0.11"}]}]},{"title":"Pain Right Now","categories":[{"measurements":[{"groupId":"OG000","value":"-2.29","spread":"0.13"},{"groupId":"OG001","value":"-1.52","spread":"0.13"}]}]},{"title":"General Activity","categories":[{"measurements":[{"groupId":"OG000","value":"-2.42","spread":"0.14"},{"groupId":"OG001","value":"-1.52","spread":"0.14"}]}]},{"title":"Walking Ability","categories":[{"measurements":[{"groupId":"OG000","value":"-2.58","spread":"0.14"},{"groupId":"OG001","value":"-1.74","spread":"0.14"}]}]},{"title":"Mood","categories":[{"measurements":[{"groupId":"OG000","value":"-1.95","spread":"0.12"},{"groupId":"OG001","value":"-1.43","spread":"0.12"}]}]},{"title":"Normal Work","categories":[{"measurements":[{"groupId":"OG000","value":"-2.48","spread":"0.13"},{"groupId":"OG001","value":"-1.67","spread":"0.13"}]}]},{"title":"Relationship to People","categories":[{"measurements":[{"groupId":"OG000","value":"-1.23","spread":"0.11"},{"groupId":"OG001","value":"-0.81","spread":"0.11"}]}]},{"title":"Sleep","categories":[{"measurements":[{"groupId":"OG000","value":"-1.65","spread":"0.11"},{"groupId":"OG001","value":"-1.19","spread":"0.11"}]}]},{"title":"Enjoyment of Life","categories":[{"measurements":[{"groupId":"OG000","value":"-1.78","spread":"0.12"},{"groupId":"OG001","value":"-1.16","spread":"0.12"}]}]},{"title":"Average of 7 Items","categories":[{"measurements":[{"groupId":"OG000","value":"-2.01","spread":"0.11"},{"groupId":"OG001","value":"-1.34","spread":"0.11"}]}]}]},{"type":"SECONDARY","title":"Percentage of Participants With a 30% and 50% Reduction in Average Pain Score on Weekly Mean of the 24-Hour Average Pain Score on the 11-Point Numeric Rating Scale","description":"24-hour average pain severity scores were recorded daily on an 11-point Likert scale, an ordinal scale, with scores ranging from 0 (no pain) to 10 (worst possible pain). The 11-point Likert scale was also used for assessment of average pain within 24-hours.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Baseline,Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"title":">=30%","categories":[{"measurements":[{"groupId":"OG000","value":"72.3"},{"groupId":"OG001","value":"52.8"}]}]},{"title":">=50%","categories":[{"measurements":[{"groupId":"OG000","value":"55.4"},{"groupId":"OG001","value":"38.6"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on Weekly Mean of the 24-Hour Average Pain and Worst Pain Score","description":"24-hour average pain severity scores were recorded daily on an 11-point Likert scale, an ordinal scale, with scores ranging from 0 (no pain) to 10 (worst possible pain). The 11-point Likert scale was also used for assessment of average pain and worst pain within 24-hours. Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, and baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"title":"Average Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-2.45","spread":"0.12"},{"groupId":"OG001","value":"-1.79","spread":"0.12"}]}]},{"title":"Worst Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-2.73","spread":"0.14"},{"groupId":"OG001","value":"-1.97","spread":"0.14"}]}]}]},{"type":"SECONDARY","title":"Percentage of Participants With Reduction of ≥30% and ≥50% in BPI Average Pain Score","description":"Brief Pain Inventory Severity: Average Pain Score: A self-reported scale that measures the severity of pain based on the average pain experienced during the past 24-hours. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine).","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"title":">=30%","categories":[{"measurements":[{"groupId":"OG000","value":"72.3"},{"groupId":"OG001","value":"52.8"}]}]},{"title":">=50%","categories":[{"measurements":[{"groupId":"OG000","value":"55.4"},{"groupId":"OG001","value":"38.6"}]}]}]},{"type":"SECONDARY","title":"Percentage of Participants With a Responder Rate Based on OMERACT-OARSI Criteria","description":"A responder is required to meet at least one condition: reduction of ≥50% and ≥2 score in Weekly Mean of the 24-Hour Average Pain Score, reduction of ≥50% or ≥13.6 score in WOMAC (difficulty in dairy activity) and meet ≥2 out of following 3 conditions: reduction of ≥20% and ≥1 score in Weekly Mean of the 24-Hour Average Pain, reduction of ≥20% and ≥6.8 score in WOMAC (difficulty in dairy activity), PGAI score ≥2.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment. The last observation carried forward (LOCF) was used.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Baseline, Week 14","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"83.6"},{"groupId":"OG001","value":"61.9"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the WOMAC Questionnaire Pain Subscale","description":"The WOMAC index (pain, stiffness, physical function subscales) was completed by the participant.The pain subscale had 5 questions on pain associated with every day tasks. Each question was answered using a 5-point Likert scale (0 to 4). The pain subscale has a range of scores of 0 (none) to 20 (extreme). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 Weeks","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-3.99","spread":"0.21"},{"groupId":"OG001","value":"-2.43","spread":"0.21"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the WOMAC Questionnaire Stiffness Subscale","description":"The WOMAC index (pain, stiffness, physical function subscales) will be completed by the participant.The stiffness subscale had 2 questions on stiffness associated with time of day (morning versus later in the day). Each question was answered using a 5-point Likert scale (0 to 4). The stiffness subscale has a range of scores of 0 (none) to 8 (extreme). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 Weeks","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-1.66","spread":"0.09"},{"groupId":"OG001","value":"-0.98","spread":"0.09"}]}]}]},{"type":"SECONDARY","title":"Change From Baseline on the WOMAC Questionnaire Physical Function Subscale","description":"The WOMAC osteoarthritis scale consists of 24 items in 3 subscales: pain, stiffness, and physical function. The physical function subscale rates participant pain during stair use, rising from sitting, standing, bending, walking, getting in/out of a car, shopping, putting on/taking off socks, rising from bed, lying in bed, getting in/out of the bath, sitting, getting on/off the toilet, heavy household duties, and light household duties. Each question was answered using a 5-point Likert scale (0 to 4). Physical Function Subscale has a range of scores of 0 (none) to 68 (extreme). Least squares (LS) mean was calculated using a mixed-effects model repeated measures (MMRM) approach including administration groups, observation points, and interaction between the administration groups and observation points as fixed effects, baseline data as covariates.","populationDescription":"All randomized participants who received at least 1 dose of study drug and had at least 1 post-dose efficacy assessment.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, 14 Weeks","groups":[{"id":"OG000","title":"Duloxetine","description":"Duloxetine 20 milligram (mg) for first week, 40 mg for second week and 60 mg for next 12 weeks administered orally once daily. Tapering week doses of 40 mg for three days and 20 mg for four days."},{"id":"OG001","title":"Placebo","description":"Placebo administered orally once a day for 15 weeks."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"177"},{"groupId":"OG001","value":"176"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-11.77","spread":"0.67"},{"groupId":"OG001","value":"-7.07","spread":"0.66"}]}]}]}]}}},"NCT01931475":{"resultsSection":{"outcomeMeasuresModule":{"outcomeMeasures":[{"type":"PRIMARY","title":"Change From Baseline in the Brief Pain Inventory (BPI) 24-hour Average Pain Score","description":"BPI is a self-reported scale that measures the severity of pain based on the average pain during the past 24-hours. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine). Least squares (LS) mean was calculated using mixed model repeating measures (MMRM) and adjusted for treatment, pooled investigator, visit, and treatment-by-visit interaction, as well as baseline score and baseline score-by-visit interaction.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"172"},{"groupId":"OG001","value":"177"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-2.23","spread":"0.11"},{"groupId":"OG001","value":"-1.73","spread":"0.11"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.50","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.80","ciUpperLimit":"-0.2"}]},{"type":"SECONDARY","title":"Patient Global Impressions of Improvement (PGI-I) Score","description":"PGI-I measures a participant's perception of improvement at the time of assessment compared with the start of treatment. Score ranges from 1 (very much better) to 7 (very much worse). Least squares (LS) mean was calculated using mixed model repeating measures (MMRM) and adjusted for treatment, pooled investigator, visit, and treatment-by-visit interaction, as well as baseline score and baseline score-by-visit interaction.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"13 Weeks","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"172"},{"groupId":"OG001","value":"177"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"2.73","spread":"0.07"},{"groupId":"OG001","value":"3.09","spread":"0.07"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.36","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.54","ciUpperLimit":"-0.19"}]},{"type":"SECONDARY","title":"Change From Baseline in Western Ontario and McMaster Universities Arthritis Index (WOMAC) Total and Subscale Scores","description":"WOMAC consists of 24 items divided into 3 subscales:Pain(5 items):during walking,using stairs,in bed,sitting or lying,and standing Stiffness;(2 items):after first waking and later in the day Physical Function;(17 items):stair use,rising from sitting, standing, bending,walking,getting in/out of a car,shopping,putting on/taking off socks,rising from bed,lying in bed,getting in/out of bath,sitting,getting on/off toilet,heavy household duties,light household duties.Each question is answered using a 5-point Likert scale(0 to 4).Pain subscale has a range of scores of 0(none) to 20(extreme).Stiffness subscale has a range of scores of 0(none) to 8(extreme).Physical function subscale has a range of scores of 0(none) to 68(extreme).Total score ranges from 0(none) to 96(extreme).Least squares(LS) mean was calculated using analysis of covariance(ANCOVA) and adjusted for treatment, pooled investigator,and baseline score.Last observation carried forward (LOCF) method was be used for these analyses.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"184"},{"groupId":"OG001","value":"182"}]}],"classes":[{"title":"Total Score","categories":[{"measurements":[{"groupId":"OG000","value":"-13.58","spread":"0.92"},{"groupId":"OG001","value":"-10.09","spread":"0.90"}]}]},{"title":"Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-3.03","spread":"0.21"},{"groupId":"OG001","value":"-2.32","spread":"0.21"}]}]},{"title":"Physical Function","categories":[{"measurements":[{"groupId":"OG000","value":"-9.64","spread":"0.68"},{"groupId":"OG001","value":"-7.28","spread":"0.67"}]}]},{"title":"Stiffness","categories":[{"measurements":[{"groupId":"OG000","value":"-0.83","spread":"0.10"},{"groupId":"OG001","value":"-0.44","spread":"0.10"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-3.49","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-5.62","ciUpperLimit":"-1.35","estimateComment":"Total Score"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.71","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.21","ciUpperLimit":"-0.21","estimateComment":"Pain"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-2.36","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-3.95","ciUpperLimit":"-0.78","estimateComment":"Physical Function"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.39","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.62","ciUpperLimit":"-0.16","estimateComment":"Stiffness"}]},{"type":"SECONDARY","title":"Change From Baseline in Clinical Global Impression of Severity (CGI-S) Score","description":"CGI-S measures severity of illness at the time of assessment compared with start of treatment with scores ranging from 1 (normal, not at all ill) to 7 (among the most extremely ill participants). Least squares (LS) mean was calculated using mixed model repeating measures (MMRM) and adjusted for treatment, pooled investigator, visit, and treatment-by-visit interaction, as well as baseline score and baseline score-by-visit interaction.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline,13 Weeks","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"172"},{"groupId":"OG001","value":"177"}]}],"classes":[{"categories":[{"measurements":[{"groupId":"OG000","value":"-0.81","spread":"0.05"},{"groupId":"OG001","value":"-0.53","spread":"0.05"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.28","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.41","ciUpperLimit":"-0.15"}]},{"type":"SECONDARY","title":"Change From Baseline in Brief Pain Inventory (BPI) Severity","description":"BPI Severity of Worst Pain is self-reported scale that measures the severity of pain based on the worst pain experienced during the past 24-hours. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine). BPI Severity of Least Pain is a self-reported scale that measures the severity of pain based on the least pain experienced during the past 24-hours. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine). BPI Severity of Right Now Pain is a self-reported scale that measures the severity of pain based on the pain right now. The severity scores ranged from 0 (no pain) to 10 (pain as severe as you can imagine). Least squares (LS) mean was calculated using mixed model repeating measures (MMRM) and adjusted for treatment, pooled investigator, visit, and treatment-by-visit interaction, as well as baseline score and baseline score-by-visit interaction.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"172"},{"groupId":"OG001","value":"177"}]}],"classes":[{"title":"BPI Severity of Worst Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-2.71","spread":"0.14"},{"groupId":"OG001","value":"-2.00","spread":"0.14"}]}]},{"title":"BPI Severity of Least Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-1.48","spread":"0.12"},{"groupId":"OG001","value":"-1.20","spread":"0.12"}]}]},{"title":"BPI Severity of Right Now Pain","categories":[{"measurements":[{"groupId":"OG000","value":"-2.21","spread":"0.14"},{"groupId":"OG001","value":"-1.74","spread":"0.13"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.71","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-1.07","ciUpperLimit":"-0.34","estimateComment":"BPI Severity of Worst Pain"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.29","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.60","ciUpperLimit":"0.03","estimateComment":"BPI Severity of Least Pain"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.47","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.82","ciUpperLimit":"-0.11","estimateComment":"BPI Severity of Right Now Pain"}]},{"type":"SECONDARY","title":"Change From Baseline in Brief Pain Inventory (BPI) Interference","description":"BPI Interference Average Score is a self-reported scale that measures interference of pain on average of the 7 questions assessing the interference of pain for general activity, mood, walking ability, normal work, relations with other people,sleep, and enjoyment of life.The average Interference scores ranged from 0 to 10. General activity, mood,walking ability, normal work,relations with other people, sleep and enjoyment of life is each is a self-reported scale that measures the interference of pain in the past 24 hours on general activity, mood, walking ability, normal work, relations with other people, sleep and enjoyment of life.The Interference scores ranged from 0 (does not interfere) to 10 (completely interferes).Least squares (LS) mean was calculated using mixed model repeating measures (MMRM) and adjusted for treatment, pooled investigator, visit, and treatment-by-visit interaction, as well as baseline score and baseline score-by-visit interaction.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"LEAST_SQUARES_MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"172"},{"groupId":"OG001","value":"177"}]}],"classes":[{"title":"BPI Interference Average Score","categories":[{"measurements":[{"groupId":"OG000","value":"-1.63","spread":"0.10"},{"groupId":"OG001","value":"-1.36","spread":"0.10"}]}]},{"title":"General activity","categories":[{"measurements":[{"groupId":"OG000","value":"-2.39","spread":"0.14"},{"groupId":"OG001","value":"-1.83","spread":"0.14"}]}]},{"title":"Mood","categories":[{"measurements":[{"groupId":"OG000","value":"-1.43","spread":"0.13"},{"groupId":"OG001","value":"-1.04","spread":"0.13"}]}]},{"title":"Walking ability","categories":[{"measurements":[{"groupId":"OG000","value":"-2.35","spread":"0.14"},{"groupId":"OG001","value":"-1.88","spread":"0.13"}]}]},{"title":"Normal work","categories":[{"measurements":[{"groupId":"OG000","value":"-2.06","spread":"0.14"},{"groupId":"OG001","value":"-1.76","spread":"0.14"}]}]},{"title":"Relations with other people","categories":[{"measurements":[{"groupId":"OG000","value":"-0.90","spread":"0.11"},{"groupId":"OG001","value":"-0.84","spread":"0.11"}]}]},{"title":"Sleep","categories":[{"measurements":[{"groupId":"OG000","value":"-1.21","spread":"0.14"},{"groupId":"OG001","value":"-0.99","spread":"0.13"}]}]},{"title":"Enjoyment of life","categories":[{"measurements":[{"groupId":"OG000","value":"-1.14","spread":"0.13"},{"groupId":"OG001","value":"-1.07","spread":"0.13"}]}]}],"analyses":[{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.27","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.53","ciUpperLimit":"-0.02","estimateComment":"BPI Interference Average Score"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.56","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.94","ciUpperLimit":"-0.19","estimateComment":"General activity"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.39","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.74","ciUpperLimit":"-0.05","estimateComment":"Mood"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Median Difference (Final Values)","paramValue":"-0.47","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.82","ciUpperLimit":"-0.11","estimateComment":"Walking ability"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Median Difference (Final Values)","paramValue":"-0.31","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.68","ciUpperLimit":"0.06","estimateComment":"Normal work (includes both work outside the home and housework)"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.07","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.34","ciUpperLimit":"0.21","estimateComment":"Relations with other people"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.22","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.57","ciUpperLimit":"0.14","estimateComment":"Sleep"},{"groupIds":["OG000","OG001"],"testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","paramType":"Mean Difference (Final Values)","paramValue":"-0.06","ciPctValue":"95","ciNumSides":"TWO_SIDED","ciLowerLimit":"-0.40","ciUpperLimit":"0.27","estimateComment":"Enjoyment of life"}]},{"type":"SECONDARY","title":"Change From Baseline in Hospital Anxiety and Depression Scale-Depression (HADS-D) or HADS-Anxiety (HADS-A) Subscale Scores","description":"HADS is a 14-item questionnaire with 2 subscales: anxiety and depression. Each item was rated on a 4-point scale \\[0 (low level of anxiety or depression) to 3 (high level of anxiety or depression)\\], giving maximum scores of 21 for anxiety and depression. Scores of 11 or more on either subscale were considered to be a 'significant' case of psychological morbidity, while scores of 8-10 represent 'borderline' and 0-7, 'normal.' Mean was calculated using analysis of covariance (ANCOVA) and adjusted for treatment, pooled investigator, and baseline score. The last observation carried forward (LOCF) method will be used for these analyses.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"MEAN","dispersionType":"Standard Error","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"182"},{"groupId":"OG001","value":"182"}]}],"classes":[{"title":"Depression Subscale","categories":[{"measurements":[{"groupId":"OG000","value":"-0.10","spread":"2.05"},{"groupId":"OG001","value":"-0.10","spread":"2.12"}]}]},{"title":"Anxiety Subscale","categories":[{"measurements":[{"groupId":"OG000","value":"0.02","spread":"2.58"},{"groupId":"OG001","value":"0.08","spread":"2.42"}]}]}]},{"type":"SECONDARY","title":"Change in Brief Pain Inventory (BPI) Average Pain Intensity Scores, Hospital Anxiety and Depression Scale (HADS) Depression Subscale (HADS-D) and HADS Anxiety Subscale (HADS-A)","description":"Evaluation on whether the change in BPI average pain intensity scores is a direct analgesic effect of duloxetine and is independent of treatment effect on mood, as measured by Hospital Anxiety and Depression Scale (HADS) depression subscale (HADS-D), or anxiety as measured by HADS anxiety subscale (HADS-A). Path analysis for the direct analgesic effect was used to test the null hypothesis that the change in BPI average pain severity depends on the improvement of HADS-D or HADS-A, versus the alternative that the improvement in BPI average pain severity is due to a direct analgesic effect of the treatment and not dependent upon the improvement in depression and anxiety symptoms.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"MEAN","dispersionType":"Standard Deviation","unitOfMeasure":"units on a scale","timeFrame":"Baseline, Week 13","groups":[{"id":"OG000","title":"All Participants (60 mg Duloxetine & Placebo)","description":"Duloxetine:\n\nDouble Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg.\n\nPlacebo:\n\nDouble Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase:\n\n1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"364"}]}],"classes":[{"title":"BPI average pain score","categories":[{"measurements":[{"groupId":"OG000","value":"-1.91","spread":"1.52"}]}]},{"title":"HADS-Depression subscale score","categories":[{"measurements":[{"groupId":"OG000","value":"-0.10","spread":"2.08"}]}]},{"title":"HADS-Anxiety subscale score","categories":[{"measurements":[{"groupId":"OG000","value":"0.05","spread":"2.50"}]}]}],"analyses":[{"groupIds":["OG000"],"groupDescription":"Path analysis for the direct analgesic effect was used to test the null hypothesis that the change in BPI average pain severity depends on the improvement of HADS-D or HADS-A, versus the alternative that the improvement in BPI average pain severity is due to a direct analgesic effect of the treatment and not dependent upon the improvement in depression and anxiety symptoms.","testedNonInferiority":false,"nonInferiorityType":"SUPERIORITY_OR_OTHER","pValue":"0.002","statisticalMethod":"Regression, Linear","paramType":"Total Effect","paramValue":"97.49","ciNumSides":"TWO_SIDED"}]},{"type":"SECONDARY","title":"Percentage of Participants With Reduction of ≥30% and ≥50% in BPI Average Pain Score","description":"Pain severity was measured using an 11 point BPI scale from 0 (no pain) to 10 (worst pain) to determine average pain in the past 24 hours (average pain). A 30% (or 50%) improvement was defined as a ≥30% (or ≥50%) reduction in BPI pain severity from baseline to endpoint. Percentage of participants = (number of participants with ≥30% or ≥50% pain reduction / total number of participants in treatment group) \\* 100.The last observation carried forward (LOCF) method will be used for these analyses.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"194"},{"groupId":"OG001","value":"197"}]}],"classes":[{"title":"Participants with >=30% Reductions","categories":[{"measurements":[{"groupId":"OG000","value":"63.40"},{"groupId":"OG001","value":"49.70"}]}]},{"title":"Participants with >=50% Reductions","categories":[{"measurements":[{"groupId":"OG000","value":"42.80"},{"groupId":"OG001","value":"34.50"}]}]}]},{"type":"SECONDARY","title":"Percentage of Participants With Response to Treatment on Patient Global Impression-Improvement (PGI-I) at Endpoint","description":"PGI-I measures the participant's perception of improvement at the time of assessment compared with the start of treatment. Scores ranged from 1 (very much better) to 7 (very much worse). Response to treatment is defined by endpoint PGI rating of either \"much better\" or \"very much better\".The last observation carried forward (LOCF) method will be used for these analyses.","populationDescription":"All participants who were randomized and had a baseline and at least 1 post-baseline observation.","reportingStatus":"POSTED","paramType":"NUMBER","unitOfMeasure":"percentage of participants","timeFrame":"Week 13","groups":[{"id":"OG000","title":"60 mg Duloxetine","description":"Double Blind Treatment Phase:\n\n60 milligram (mg) duloxetine administered by mouth once a day (QD). Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD for 12 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks.\n\nTaper Phase: 1-week taper where participants taking 60 mg QD duloxetine during the study had their dosage reduced to 30 mg to minimize discontinuation-emergent adverse events (DEAEs)."},{"id":"OG001","title":"Placebo","description":"Double Blind Treatment Phase:\n\nPlacebo administered by mouth once a day (QD) for 13 weeks.\n\nExtension Treatment Phase:\n\n60 mg duloxetine administered by mouth QD for 13 weeks. Started on duloxetine 30 mg QD for 1 week and then titrated up to 60 mg duloxetine QD.\n\nTaper Phase: 1-week taper - Placebo administered for 1 week if the participant discontinued from double blind treatment phase, or duloxetine 30 mg QD administered for 1 week if the participant discontinued from extension treatment phase or completed treatment. 1 week taper is to minimize discontinuation-emergent adverse events (DEAEs)."}],"denoms":[{"units":"Participants","counts":[{"groupId":"OG000","value":"194"},{"groupId":"OG001","value":"196"}]}],"classes":[{"title":"Response to Treatment","categories":[{"measurements":[{"groupId":"OG000","value":"38.7"},{"groupId":"OG001","value":"20.4"}]}]},{"title":"1=Very much better","categories":[{"measurements":[{"groupId":"OG000","value":"3.10"},{"groupId":"OG001","value":"2.60"}]}]},{"title":"2=Much better","categories":[{"measurements":[{"groupId":"OG000","value":"35.60"},{"groupId":"OG001","value":"17.90"}]}]},{"title":"3=A little better","categories":[{"measurements":[{"groupId":"OG000","value":"40.70"},{"groupId":"OG001","value":"51.00"}]}]},{"title":"4=The same","categories":[{"measurements":[{"groupId":"OG000","value":"19.10"},{"groupId":"OG001","value":"23.00"}]}]},{"title":"5=A little worse","categories":[{"measurements":[{"groupId":"OG000","value":"1.50"},{"groupId":"OG001","value":"3.60"}]}]},{"title":"6=Much worse","categories":[{"measurements":[{"groupId":"OG000","value":"0.00"},{"groupId":"OG001","value":"2.00"}]}]},{"title":"7 = Very much worse","categories":[{"measurements":[{"groupId":"OG000","value":"0.00"},{"groupId":"OG001","value":"0.00"}]}]}]}]}}}}}
+const $ = id => document.getElementById(id)
+let ru = false, sample = false, result, reportText, observer
+const t = (en,rus) => ru ? rus : en
+const fmtUI = x => (ru ? formatResult(x).replace('.',',') : formatResult(x)).replace('-','\u2212')
+const limits = e => '['+fmtUI(e.low)+t(', ','; ')+fmtUI(e.high)+']'
+const labelCI = e => fmtUI(e.value)+' '+limits(e)
+function put(parent,tag,text,cls) {
+  const node = document.createElement(tag)
+  if (text) node.textContent = text
+  if (cls) node.className = cls
+  parent.append(node)
+  return node
+}
+function localize() {
+  document.documentElement.lang = ru?'ru':'en'
+  $('lang').textContent = t('Русский','English')
+  $('lang').lang = t('ru','en')
+  document.querySelectorAll('[data-en]').forEach(el=>el.textContent = t(el.dataset.en,el.dataset.ru))
+  document.title = document.querySelector('h1').textContent
+  if (result) render()
+}
+function statusText(r) {
+  const names = {
+    SE:t('SE in the SD column','В столбце SD стоит SE'),
+    CI:t('Half a 95% CI in the SD column','В столбце SD половина 95% CI'),
+    ok:t('Matches','Совпадает'),
+    'ok, converted':t('Matches after conversion to SD','Совпадает после пересчёта в SD'),
+    'record label doubtful':t('The record may mix up SD and SE: its own comparison of the groups does not fit its label. Check the paper.','Похоже, SD и SE перепутаны в самой записи: её сравнение групп не сходится с подписью. Сверьтесь со статьёй.'),
+    'check the sign':t('Check the sign · record means ','Проверьте знак · средние в реестре ')+
+      (r.status==='check the sign' ? r.pair.map(p=>fmtUI(p.mean)).join(' / ') : ''),
+    'spread not explained':t('SD values do not match','Значения SD не совпали'),
+    ambiguous:t('Different matches — check both','Разные совпадения — проверьте варианты'),
+    'no matching outcome':t('No matching outcome','Показатель не найден'),
+    'no posted results':t('No posted results','Нет результатов'),
+    'no trial number given':t('No trial number given','Нет номера исследования'),
+    'no linked trial':t('No linked trial','Нет связанного исследования'),
+    'could not reach':t('Could not reach ','Нет связи с ')+(r.services || []).join(', ')
+  }
+  return [r.lost_sign && t('Lost sign','Потерян знак'),r.lost_sign && r.status==='ok' ? '' : names[r.status],
+    r.check_sign && r.status!=='check the sign' && t('Check the sign','Проверьте знак'),
+    r.proven && (r.record_label==='confirmed' ? t("confirmed by the trial's own comparison of the groups",'подтверждено сравнением групп в самой записи') :
+      r.record_label==='interval' ? t('rests on the 95% CI posted for each group','опирается на 95% CI каждой группы в записи') :
+      t('rests only on the label in the record, check the paper','опирается только на подпись в записи, сверьтесь со статьёй')),
+    r.unsettled && t('the comparison of the groups in the record fits neither SD nor SE, check the paper','сравнение групп в записи не сходится ни с SD, ни с SE, сверьтесь со статьёй'),
+    r.chance && t('few digits agree, this may be chance: is the outcome on the right yours?','совпало мало знаков, это может быть случайность: справа точно ваш показатель?'),
+    r.searched && t('trial found by its name or code, check that it is the right one','испытание найдено по имени или коду, проверьте, то ли это'),
+    r.sizes && t('group size differs from the record by more than 10%','размер группы отличается от записи больше чем на 10%'),
+    r.weak && t('Group sizes uncertain. No correction.','Размеры групп под вопросом. Без исправлений.'),
+    r.reversed && t('Both signs reversed','Оба знака обратные'),
+    r.hint && t('SD looks too small (hint only)','SD кажется слишком малым (только предположение)')].filter(Boolean).join(' · ')
+}
+function headline({rows,proven}) {
+  const count = proven+' '+t('of','из')+' '+rows.length
+  const good = rows.filter(r=>['ok','ok, converted'].includes(r.status) && !r.lost_sign).length
+  const look = rows.filter(open).length
+  if (!proven && look) return t(look+' of '+rows.length+' rows '+(look===1?'needs':'need')+' a closer look.','Требуют взгляда строк: '+look+' из '+rows.length+'.')
+  if (!proven) return good ? t(good+' of '+rows.length+' rows '+(good===1?'matches':'match')+' the trial record. Nothing to correct.',
+    'С записями совпало строк: '+good+' из '+rows.length+'. Исправлять нечего.') :
+    t('No row could be confirmed or corrected.','Ни одну строку не удалось ни подтвердить, ни исправить.')
+  const allSE = rows.every(r=>!r.proven || (r.status==='SE' && !r.lost_sign))
+  return allSE ? t(count+' rows '+(proven===1?'has':'have')+' a standard error in the SD column.',
+    'В '+count+' строк вместо отклонения стоит стандартная ошибка.') :
+    t(count+' rows '+(proven===1?'needs':'need')+' a closer look.','Требуют проверки '+count+' строк.')
+}
+function drawPlot(rows,entered,corrected,pooled) {
+  const bands = rows.map(r=>[r.label,r.entered,r.after])
+  if (entered) bands.push([pooled,entered,corrected])
+  const all = bands.flatMap(([,a,b])=>[a,b])
+  const min = Math.min(0,...all.map(x=>x.low)), max = Math.max(0,...all.map(x=>x.high))
+  const range = max-min || 1
+  const pos = x => (6 + 88*(x-min)/range)+'%'
+  const width = e => 88*(e.high-e.low)/range+'%'
+  const plot = $('plot')
+  plot.style.setProperty('--zero',pos(0))
+  for (const [label,a,b] of bands) {
+    const band = put(plot,'div','',a===entered ? 'band total' : 'band')
+    put(band,'span',label)
+    const changed = a.low!==b.low || a.high!==b.high
+    const track = put(band,'div','',changed ? 'track changed' : 'track')
+    for (const [name,value] of Object.entries({from:pos(a.low),before:width(a),l:pos(b.low),w:width(b)})) {
+      track.style.setProperty('--'+name,value)
+    }
+    if (changed) put(track,'span','','trace')
+    put(track,'span','','beam')
+    if (changed) observer?.observe(track)
+    put(put(band,'strong',fmtUI(b.value)),'small',limits(b))
+  }
+  const axis = put(put(plot,'div','','band axis'),'div','','ticks')
+  const unit = 10**Math.floor(Math.log10(range/4))
+  const step = unit*[1,2,2.5,5,10].find(x=>x*unit>=range/5)
+  for (let i=Math.ceil(min/step); i<=Math.floor(max/step); i++) {
+    const x = i*step
+    put(axis,'span',x ? fmtUI(x).replace(/[.,]00$/,'') : '0').style.left = pos(x)
+  }
+}
+function coverage(rows) {
+  const reasons = {
+    'no trial number given':t('no trial number','нет номера испытания'),
+    'no linked trial':t('no trial linked to the publication','нет связи публикации с испытанием'),
+    'no posted results':t('no posted results','результаты не опубликованы'),
+    'no matching outcome':t('outcome not in the record','показатель не найден в записи'),
+    'could not reach':t('service did not answer','сервис не ответил')
+  }
+  const missed = rows.filter(r=>reasons[r.status])
+  if (!missed.length) return t('All rows could be compared with trial records.','Все строки удалось сверить с записями испытаний.')
+  const counts = unique(missed.map(r=>r.status)).map(k=>reasons[k]+': '+missed.filter(r=>r.status===k).length)
+  return t('Could not check '+missed.length+' of '+rows.length+(rows.length===1?' row':' rows'),
+    'Не удалось проверить строк: '+missed.length+' из '+rows.length)+' ('+counts.join(', ')+').'
+}
+function recordLink(parent,id,title) {
+  const a = put(parent,'a',title ? id+' · '+title : id)
+  a.href = 'https://clinicaltrials.gov/study/'+id+'?tab=results'
+  a.target = '_blank'
+  a.rel = 'noreferrer'
+}
+function describe(cell,r) {
+  const shown = new Set()
+  for (const m of [r,...(r.alternatives || [])]) if (m.pair) {
+    shown.add(m.nct)
+    if (m !== r) put(cell,'div',statusText(m))
+    recordLink(put(cell,'div'),m.nct,m.outcome)
+    for (const p of m.pair) {
+      const spread = p.spread != null ? (p.kind || '?')+' '+fmtUI(p.spread) :
+        p.ci ? t('half of ','половина ')+p.ci.level+'% CI '+fmtUI(p.ci.v) : '—'
+      put(cell,'small',p.title+' · n '+(p.n ?? '?')+t(' · mean ',' · среднее ')+fmtUI(p.mean)+' · '+spread)
+    }
+    if (m.differenceHalfWidths.length) put(cell,'small',t('Half the 95% CI for the difference · ','Половина 95% CI разности · ')+m.differenceHalfWidths.map(fmtUI).join(' / '))
+  }
+  for (const id of r.ncts) if (!shown.has(id)) recordLink(put(cell,'div'),id)
+}
+function render() {
+  const {rows,entered,corrected,hinted,directionSame,significanceSame} = result
+  $('results').hidden = false
+  $('manual').hidden = true
+  $('copied').textContent = ''
+  $('headline').textContent = headline(result)
+  for (const id of ['body','plot','pool','change']) $(id).replaceChildren()
+  observer?.disconnect()
+  if ('IntersectionObserver' in window) observer = new IntersectionObserver(entries=>{
+    for (const e of entries) if (e.isIntersecting) {
+      e.target.classList.add('play')
+      observer.unobserve(e.target)
+    }
+  })
+  const lines = [headline(result),result.measure+' · '+$('model').selectedOptions[0].textContent+' · 95% CI']
+  const before = t('As entered','Как введено'), after = t('With supported corrections','После исправлений')
+  const pooled = t('Pooled result','Общий результат')
+  drawPlot(rows,entered,corrected,pooled)
+  $('scale').textContent = result.measure+t(' · 95% CI. Dim lines show the original intervals. Bright lines show the checked result.',
+    ' · 95% CI. Тусклые линии — исходные интервалы, яркие — результат проверки.')
+  const look = result.proven ? rows.filter(open).length : 0
+  $('coverage').textContent = (look ? t((look===1?'One more row needs':look+' more rows need')+' a closer look; no correction was made there. ','Ещё требуют взгляда, без исправлений, строк: '+look+'. ') : '')+coverage(rows)+(result.ignored?.length ? t(' Lines left out as summaries or titles: ',' Пропущены как итоги или подзаголовки: ')+result.ignored.map(x=>x.slice(0,40)).join(' / ')+'.' : '')
+  if (sample || $('results').classList.contains('demo')) {
+    lines.unshift($('sample').textContent)
+    $('scale').textContent += ' '+$('sample').textContent
+  }
+  if (entered) {
+    put($('pool'),'small',pooled+' · '+result.measure)
+    put($('pool'),'strong',fmtUI(entered.value)+(fmtUI(entered.value)===fmtUI(corrected.value) ? t(', unchanged',', без изменений') : t(' becomes ',' становится ')+fmtUI(corrected.value)))
+    put($('pool'),'small','95% CI · '+limits(entered)+' → '+limits(corrected))
+    lines.push(pooled+' · '+before+' '+labelCI(entered),after+' '+labelCI(corrected))
+    $('change').textContent = (directionSame ? t('Direction stays the same. ','Направление прежнее. ') : t('Direction changes. ','Направление меняется. '))+
+      (significanceSame ? t('Significance at 95% stays the same.','Значимость на уровне 95% не меняется.') : t('Significance at 95% changes.','Значимость на уровне 95% меняется.'))
+    if (hinted) {
+      const scenario = t('Hypothetical only — if the hinted rows are standard errors too','Только предположение — если в отмеченных подсказкой строках тоже стоит SE')+' · '+labelCI(hinted)
+      put($('pool'),'div',scenario).id='scenario'
+      lines.push(scenario)
+    }
+  } else $('change').textContent=t('Fewer than two rows. No pooled result.','Меньше двух строк. Общего результата нет.')
+  lines.push($('change').textContent,$('coverage').textContent)
+  for (const r of rows) {
+    const tr = put($('body'),'tr'), name = put(tr,'th',r.label), plot = put(tr,'td'), record = put(tr,'td')
+    name.scope = 'row'
+    put(name,'small',statusText(r),r.proven || open(r) ? 'look' : '')
+    put(plot,'div',labelCI(r.entered))
+    if (r.proven) {
+      put(plot,'small',after)
+      put(plot,'div',labelCI(r.after))
+      put(plot,'small',t('Mean, SD','Среднее, SD')+' · '+r.corrected.map(x=>fmtUI(x.mean)+t(', ','; ')+fmtUI(x.sd)).join(' / '))
+      if (r.corrected[0].range) put(plot,'small',t('The record is rounded: the SD may be ','В записи округлено: SD может быть от ')+r.corrected.map(x=>(x.range || [x.sd,x.sd]).map(fmtUI).join(t(' to ',' до '))).join(t(' / ',' / от ')))
+    }
+    describe(record,r)
+    lines.push([r.label,statusText(r),r.ncts.join(', ')].join(' · '))
+  }
+  lines.push(t('Verify outcomes and groups in the records.','Сверьте показатели и группы с реестром.'))
+  reportText = lines.join('\n')
+}
+function clear() {
+  observer?.disconnect()
+  result = null
+  $('results').classList.remove('demo')
+  $('results').hidden = true
+  $('notice').textContent = ''
+}
+$('lang').onclick = () => {ru = !ru; localize()}
+$('form').oninput = event => {
+  if (['paste','review'].includes(event.target.id)) {
+    sample = false
+    $('sample').hidden = true
+  }
+  if (!$('results').classList.contains('demo')) clear()
+}
+$('example').onclick = () => {
+  clear()
+  sample = true
+  $('results').classList.remove('demo')
+  $('sample').hidden = false
+  $('paste').value = demo.example
+  $('review').value = ''
+  $('measure').value = 'SMD'
+  $('model').value = 'random'
+  $('go').focus()
+}
+async function requestUI(url) {
+  const res = await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)})
+  if (!res.ok) throw Error(String(res.status))
+  return res
+}
+$('form').onsubmit = async event => {
+  event.preventDefault()
+  clear()
+  for (const el of $('form').elements) el.disabled = true
+  const onStart = rows => {
+    const n = unique(rows.flatMap(r=>r.ncts)).length
+    const direct = rows.every(r=>r.ncts.length)
+    $('notice').textContent = direct
+      ? t('Looking up '+n+(n===1?' trial':' trials'),'Ищем записи испытаний: '+n)+'…'
+      : t('Checking '+rows.length+(rows.length===1?' row':' rows'),'Проверяем строки: '+rows.length)+'…'
+  }
+  try {
+    const sources = sample ? {fetchJson:url=>demo.snapshots[url.match(/NCT\d{8}/)[0]],retries:0} :
+      {fetchJson:async url=>(await requestUI(url)).json(),fetchText:async url=>(await requestUI(url)).text()}
+    const onRow = (done,all) => {if (!sample && all>1) $('notice').textContent = t('Checked '+done+' of '+all+' rows','Проверено строк: '+done+' из '+all)+'…'}
+    result = await checkTable($('paste').value,{...sources,onStart,onRow,measure:$('measure').value,model:$('model').value,pmc:$('review').value})
+    $('notice').textContent = ''
+    render()
+    $('headline').focus({preventScroll:true})
+    $('headline').scrollIntoView()
+  } catch (e) {
+    $('notice').textContent = t(e.message,'Проверьте ввод. '+e.message.replaceAll('Line ','Строка ').replaceAll('invalid','неверное значение')
+      .replaceAll('must be positive','должно быть больше нуля').replaceAll('must be an integer of at least 2','должно быть целым числом от 2')
+      .replaceAll('expected','ожидалось').replaceAll('columns, got','столбцов, получено').replaceAll('missing study label','нет названия исследования')
+      .replaceAll('unclosed quote','не закрыты кавычки').replaceAll('No study rows','нет строк с данными')
+      .replaceAll('Paste a table first','сначала вставьте таблицу').replaceAll('Header needs exactly one','в заголовке нужен один столбец')
+      .replaceAll('Values outside numeric range','числа за допустимыми пределами').replaceAll('NCT number','номера NCT')
+      .replaceAll('Two column orders fit. Add a header line','Подходят два порядка столбцов. Добавьте строку заголовка').replace(/^(.*)Is (\S+) a thousand or a decimal\? Write.*$/,'$1$2 — это тысячи или дробь? Уберите запятые между тысячами'))
+  } finally {
+    for (const el of $('form').elements) el.disabled = false
+  }
+}
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(reportText)
+    $('copied').textContent = t('Copied','Скопировано')
+  } catch {
+    $('manual').hidden = false
+    $('manual').value = reportText
+    $('manual').select()
+    $('copied').textContent = t('Copy the selected text.','Скопируйте выделенный текст.')
+  }
+}
+localize()
+// The opening picture is the planted example, computed here like any other table.
+const shown = {fetchJson:url=>demo.snapshots[url.match(/NCT\d{8}/)[0]],retries:0,measure:'SMD',model:'random'}
+checkTable(demo.example,shown).then(opening=>{
+  if (result || $('paste').value) return
+  result = opening
+  $('results').classList.add('demo')
+  render()
+})
+</script>
+</html>

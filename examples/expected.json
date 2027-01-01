@@ -1,0 +1,26 @@
+[
+ {
+  "file": "example_planted.csv",
+  "measure": "SMD",
+  "model": "random",
+  "printed": [
+   -3.5,
+   -7.23,
+   0.23
+  ],
+  "expect": [
+   {
+    "row": 2,
+    "nct": "NCT02248480",
+    "status": "SE",
+    "lost_sign": false
+   },
+   {
+    "row": 3,
+    "nct": "NCT01931475",
+    "status": "SE",
+    "lost_sign": false
+   }
+  ]
+ }
+]
